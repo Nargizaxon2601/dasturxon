@@ -9,6 +9,7 @@ import PlaceholderPage from "./admin/pages/PlaceholderPage";
 import UsersPage from "./admin/pages/UsersPage";
 import RolesPage from "./admin/pages/RolesPage";
 import SecurityPage from "./admin/pages/SecurityPage";
+import SettingsPage from "./admin/pages/SettingsPage";
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="branches" element={<BranchesPage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="roles" element={<RolesPage />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="security" element={<SecurityPage />} />
         <Route path="*" element={<PlaceholderPage />} />
       </Route>

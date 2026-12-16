@@ -192,3 +192,30 @@ export const securityApi = {
   revokeAll: () => request<{ ok: true; count: number }>("/admin/security/sessions/revoke-all", { method: "POST" }),
   unblock: (userId: number) => request<{ ok: true }>(`/admin/security/unblock/${userId}`, { method: "POST" }),
 };
+
+// ===== Tizim sozlamalari =====
+export type Lang3 = "uz" | "ru" | "en";
+export interface Printer { id: string; name: string; kind: "receipt" | "kitchen" | "bar"; connection: "usb" | "network" | "bluetooth"; address: string; branchId: number | null; active: boolean }
+export interface GeneralSettings {
+  systemName: string; restaurantName: string; logo: string | null; language: Lang3; languages: Lang3[]; timezone: string;
+  dateFormat: "DD.MM.YYYY" | "YYYY-MM-DD" | "MM/DD/YYYY"; timeFormat: "24h" | "12h"; currency: "UZS" | "USD" | "RUB"; currencySymbol: string;
+  pricePrecision: number; vatEnabled: boolean; vatRate: number; openTime: string; closeTime: string; workDays: number[]; workOnHolidays: boolean;
+  dineIn: boolean; delivery: boolean; takeaway: boolean; preorder: boolean; orderNumberFormat: "#0001" | "#A-0001" | "#YYMMDD-001"; minOrderAmount: number;
+  soundNotifications: boolean; lateOrderReminder: boolean; customerNotify: boolean; autoBackup: boolean; backupFrequency: "hourly" | "daily" | "weekly" | "monthly";
+  lateMinutes: number; notifyNewOrder: boolean; notifyLowStock: boolean;
+  payments: { cash: boolean; card: boolean; click: boolean; payme: boolean; uzum: boolean; split: boolean; tips: boolean; requireShift: boolean; serviceFee: number };
+  receipt: { showLogo: boolean; showAddress: boolean; showWaiter: boolean; showTable: boolean; showBarcode: boolean; footer: string; paperWidth: 58 | 80; copies: number };
+  printers: Printer[];
+}
+export interface SystemInfo {
+  version: string; node: string; db: string; dbSize: number | null; startedAt: string; uptimeSec: number; timezone: string; memoryMb: number;
+  tables: Record<string, number>;
+}
+export const settingsApi = {
+  get: () => request<{ general: GeneralSettings; mainBranch: { city: string; district: string | null; address: string; phone: string | null } | null }>("/admin/settings"),
+  save: (g: GeneralSettings) => request<{ general: GeneralSettings }>("/admin/settings", { method: "PUT", body: JSON.stringify(g) }),
+  reset: () => request<{ general: GeneralSettings }>("/admin/settings/reset", { method: "POST" }),
+  uploadLogo: (imageData: string) => request<{ logo: string }>("/admin/settings/logo", { method: "POST", body: JSON.stringify({ imageData }) }),
+  deleteLogo: () => request<{ logo: null }>("/admin/settings/logo", { method: "DELETE" }),
+  system: () => request<SystemInfo>("/admin/settings/system"),
+};
