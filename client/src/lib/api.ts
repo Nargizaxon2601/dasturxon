@@ -274,3 +274,35 @@ export const backupApi = {
     if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).error ?? "RESTORE_FAILED");
   },
 };
+
+// ===== Menyu va kataloglar =====
+export interface Dish {
+  id: number; code: string; name: string; subtitle: string | null; categoryId: number; category: string; categoryIcon: string; categoryColor: string;
+  price: number; cost: number; margin: number; image: string | null; unit: string; prepMinutes: number | null; calories: number | null; description: string | null;
+  isActive: boolean; available: boolean; delivery: boolean; dineIn: boolean; mobile: boolean; tempDisabled: boolean; seasonal: boolean;
+}
+export interface Category { id: number; name: string; icon: string; color: string; sort: number; isActive: boolean; dishes: number }
+export interface CatalogData { stats: { dishes: number; categories: number; recipes: number; combos: number; promos: number; active: number }; dishes: Dish[]; categories: Category[] }
+export interface RecipeLine { productId: number; name: string; unit: string; qty: number; cost: number }
+export interface DishDetail { dish: Dish; recipe: RecipeLine[]; modifiers: number[]; branches: number[] }
+export interface CatalogRefs {
+  products: { id: number; name: string; unit: string; cost: number }[];
+  modifiers: { id: number; name: string; group: string; price: number; isActive: boolean }[];
+  combos: { id: number; name: string; price: number; items: { dishId: number; qty: number }[]; isActive: boolean }[];
+  promos: { id: number; title: string; discount: number; categoryId: number | null; starts: string; ends: string; isActive: boolean }[];
+  dishes: { id: number; name: string; price: number; cost: number }[];
+}
+export type DishInput = Omit<Dish, "id" | "category" | "categoryIcon" | "categoryColor" | "cost" | "margin" | "image"> & {
+  recipe: { productId: number; qty: number }[]; modifiers: number[]; branches: number[]; imageData?: string | null;
+};
+export const catalogApi = {
+  list: (p: Record<string, string | number | undefined>) => request<CatalogData>(`/admin/catalog?${qs(p)}`),
+  dish: (id: number) => request<DishDetail>(`/admin/catalog/dishes/${id}`),
+  refs: () => request<CatalogRefs>("/admin/catalog/refs"),
+  saveDish: (id: number | null, d: DishInput) => request<{ ok: true; id: number }>(id ? `/admin/catalog/dishes/${id}` : "/admin/catalog/dishes", { method: id ? "PUT" : "POST", body: JSON.stringify(d) }),
+  deleteDish: (id: number) => request<{ ok: true }>(`/admin/catalog/dishes/${id}`, { method: "DELETE" }),
+  copyDish: (id: number) => request<{ ok: true; id: number }>(`/admin/catalog/dishes/${id}/copy`, { method: "POST" }),
+  save: (kind: "categories" | "modifiers" | "combos" | "promos", id: number | null, body: unknown) =>
+    request<{ ok: true }>(`/admin/catalog/${kind}${id ? `/${id}` : ""}`, { method: id ? "PUT" : "POST", body: JSON.stringify(body) }),
+  remove: (kind: "categories" | "modifiers" | "combos" | "promos", id: number) => request<{ ok: true }>(`/admin/catalog/${kind}/${id}`, { method: "DELETE" }),
+};

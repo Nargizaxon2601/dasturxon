@@ -11,6 +11,7 @@ import RolesPage from "./admin/pages/RolesPage";
 import SecurityPage from "./admin/pages/SecurityPage";
 import SettingsPage from "./admin/pages/SettingsPage";
 import LogPage from "./admin/pages/LogPage";
+import CatalogPage from "./admin/pages/CatalogPage";
 import BackupPage from "./admin/pages/BackupPage";
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="roles" element={<RolesPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="backup" element={<BackupPage />} />
+        <Route path="catalog" element={<CatalogPage />} />
         <Route path="log" element={<LogPage />} />
         <Route path="security" element={<SecurityPage />} />
         <Route path="*" element={<PlaceholderPage />} />

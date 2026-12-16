@@ -18,7 +18,7 @@ const UPLOADS = path.resolve("uploads");
 
 /** Zaxiralanadigan jadvallar (tiklashda shu tartibda yoziladi). Seanslar va zaxira tarixi zaxiralanmaydi. */
 const DATA_TABLES = ["branches", "roles", "role_permissions", "users", "password_history", "orders", "notifications", "integrations",
-  "categories", "dishes", "products", "recipes", "licenses", "payments_history"];
+  "categories", "products", "dishes", "recipes", "dish_branches", "modifiers", "dish_modifiers", "combos", "promos", "integrations_config", "licenses", "license_payments"];
 const PARTS = ["db", "files", "settings", "logs"] as const;
 type Part = (typeof PARTS)[number];
 

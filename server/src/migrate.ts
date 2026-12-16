@@ -1,4 +1,5 @@
 import { db } from "./db.js";
+import { migrateCatalog } from "./catalogDb.js";
 import { seed } from "./seed.js";
 
 export const ORDER_STATUSES = ["new", "preparing", "ready", "delivering", "completed", "cancelled"] as const;
@@ -180,6 +181,7 @@ export async function migrate() {
   }
 
   await seed();
+  await migrateCatalog();
 }
 
 if (process.argv[1]?.endsWith("migrate.ts") || process.argv[1]?.endsWith("migrate.js")) {
