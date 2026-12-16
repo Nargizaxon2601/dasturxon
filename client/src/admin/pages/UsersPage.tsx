@@ -75,7 +75,7 @@ export default function UsersPage() {
       await usersApi.update(u.id, { status });
       await refresh();
     } catch (e) {
-      showToast(e instanceof ApiError && e.code === "SELF_LOCK" ? t("admin.usersPage.selfLock") : t("admin.usersPage.forbidden"));
+      showToast(e instanceof ApiError && e.code === "PLAN_LIMIT" ? t("admin.planLimit") : e instanceof ApiError && e.code === "SELF_LOCK" ? t("admin.usersPage.selfLock") : t("admin.usersPage.forbidden"));
     }
   }
 
@@ -222,7 +222,7 @@ export default function UsersPage() {
                   if (selected === deleting.id) setSelected(null);
                   await refresh();
                 } catch (e) {
-                  showToast(e instanceof ApiError && e.code === "SELF_LOCK" ? t("admin.usersPage.selfLock") : t("admin.usersPage.forbidden"));
+                  showToast(e instanceof ApiError && e.code === "PLAN_LIMIT" ? t("admin.planLimit") : e instanceof ApiError && e.code === "SELF_LOCK" ? t("admin.usersPage.selfLock") : t("admin.usersPage.forbidden"));
                 }
                 setDeleting(null);
               }}
@@ -410,7 +410,7 @@ function UserForm({ user, roles, branches, onClose, onSaved }: {
       else { const r = await usersApi.create(body); onSaved(r.id); }
     } catch (err) {
       const code = err instanceof ApiError ? err.code : "";
-      setError(code.startsWith("PASSWORD_") ? t(`admin.passwordErrors.${code}`) : code === "USERNAME_TAKEN" ? t("admin.usersPage.form.usernameTaken") : code === "SELF_LOCK" ? t("admin.usersPage.selfLock") : code === "FORBIDDEN" ? t("admin.usersPage.forbidden") : t("admin.usersPage.form.invalid"));
+      setError(code === "PLAN_LIMIT" ? t("admin.planLimit") : code.startsWith("PASSWORD_") ? t(`admin.passwordErrors.${code}`) : code === "USERNAME_TAKEN" ? t("admin.usersPage.form.usernameTaken") : code === "SELF_LOCK" ? t("admin.usersPage.selfLock") : code === "FORBIDDEN" ? t("admin.usersPage.forbidden") : t("admin.usersPage.form.invalid"));
     } finally {
       setSaving(false);
     }

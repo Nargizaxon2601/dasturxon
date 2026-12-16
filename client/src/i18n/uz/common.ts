@@ -33,5 +33,7 @@ export default {
   },
   payMethods: { cash: "naqd", card: "karta", click: "Click", payme: "Payme", uzum: "Uzum Pay" },
   passwordErrors: { PASSWORD_TOO_SHORT: "Parol juda qisqa (xavfsizlik sozlamalaridagi minimal uzunlikdan kam).", PASSWORD_WEAK: "Parolda katta va kichik harf hamda raqam bo‘lishi kerak.", PASSWORD_REUSED: "Bu parol avval ishlatilgan. Yangi parol tanlang." },
+  notifications: { license_expiring: "Litsenziya muddati tugashiga {{days}} kun qoldi" },
+  planLimit: "Tarif limiti to‘lgan. Yangi qo‘shish uchun “Litsenziya va tarif” bo‘limida tarifni oshiring.",
   common: { save: "Saqlash", cancel: "Bekor qilish", close: "Yopish", viewAll: "Barchasini ko‘rish", yes: "Ha", no: "Yo‘q", saved: "Saqlandi", error: "Xatolik yuz berdi", today: "Bugun", yesterday: "Kecha", pcs: "ta", active: "Faol", inactive: "Nofaol", delete: "O‘chirish", edit: "Tahrirlash", search: "Qidirish", all: "Barchasi", forbidden: "Bu amal uchun ruxsat yo‘q", days: "{{n}} kun", minutes: "{{n}} daqiqa" },
 };

@@ -9,5 +9,7 @@ export const config = {
   dbClient: (process.env.DB_CLIENT ?? "sqlite") as "sqlite" | "pg",
   sqliteFile: process.env.SQLITE_FILE ?? "./data/dasturxon.sqlite",
   databaseUrl: process.env.DATABASE_URL ?? "",
+  // Litsenziya kalitlarini imzolash siri (ishlab chiqarishda .env orqali beriladi)
+  licenseSecret: process.env.LICENSE_SECRET ?? "dasturxon-dev-license-secret",
   clientOrigin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
 };

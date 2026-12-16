@@ -1,0 +1,22 @@
+export default {
+  title: "Litsenziya va tariflar",
+  subtitle: "Tizimdan foydalanish huquqi, tariflar va obuna ma’lumotlari.",
+  stats: { plan: "Joriy tarif", until: "Obuna muddati", untilV: "{{d}} gacha", left: "Qolgan muddat", leftV: "{{n}} kun", branches: "Faol filiallar", users: "Foydalanuvchilar", status: "Litsenziya holati", active: "Faol", expired: "Muddati tugagan" },
+  tabs: { plans: "Tariflar", mine: "Mening litsenziyam", payments: "To‘lovlar tarixi", invoices: "Hisob-fakturalar", activate: "Faollashtirish (kiritish)", limits: "Foydalanish cheklovlari" },
+  plansTitle: "Tarif rejalar", plansSub: "Restoraningiz ehtiyojiga mos tarifni tanlang.", monthly: "Oylik", yearly: "Yillik",
+  perMonth: "so‘m / oy", perYear: "yoki {{v}} so‘m / yil", choose: "Tanlash", current: "Joriy tarif",
+  plans: {
+    starter: { name: "Starter", for: "Kichik kafe va fastudlar uchun", f: ["1 ta filial", "10 ta foydalanuvchi", "Asosiy POS (kassa)", "Menyu va buyurtmalar", "Ombor (asosiy)", "Asosiy hisobotlar"] },
+    standard: { name: "Standart", for: "O‘rta hajmli restoranlar uchun", f: ["3 ta filialgacha", "30 ta foydalanuvchi", "POS va stol boshqaruvi", "To‘liq ombor va retseptlar", "Moliyaviy hisobotlar", "Aksiyalar va chegirmalar", "Integratsiyalar (Click, Payme)"] },
+    professional: { name: "Professional", for: "Katta restoran tarmoqlari uchun", f: ["5 ta filialgacha", "60 ta foydalanuvchi", "Barcha Standart imkoniyatlari", "Kengaytirilgan analitika (BI)", "CRM (mijozlar, bonus, chegirma)", "Kuryer va yetkazib berish", "API va webhook", "Prioritet texnik yordam"] },
+    enterprise: { name: "Enterprise", for: "Yirik tarmoqlar va franshiza uchun", f: ["Cheksiz filiallar", "Cheksiz foydalanuvchilar", "Barcha Professional imkoniyatlari", "Franshiza va markaziy boshqaruv", "Maxsus integratsiyalar", "Shaxsiy loyiha va moslash", "24/7 VIP texnik yordam"] },
+  },
+  confirmTitle: "Tarifni o‘zgartirish", confirmText: "“{{plan}}” tarifiga o‘tasizmi? To‘lov: {{amount}} so‘m ({{period}}). Hozircha to‘lov demo rejimda — haqiqiy pul yechilmaydi.", changed: "Tarif o‘zgartirildi", tooSmall: "Bu tarif limiti joriy foydalanishdan kichik (filiallar: {{b}}, foydalanuvchilar: {{u}})",
+  compare: { title: "Tariflar taqqoslanishi", feature: "Imkoniyatlar", unlimited: "Cheksiz",
+    rows: [["Filiallar soni", "1", "3", "5", "∞"], ["Foydalanuvchilar soni", "10", "30", "60", "∞"], ["POS (kassa) va buyurtmalar", "+", "+", "+", "+"], ["Stol va zal boshqaruvi", "-", "+", "+", "+"], ["Ombor va retseptlar", "Asosiy", "To‘liq", "To‘liq", "To‘liq"], ["Analitika va BI", "-", "-", "+", "+"], ["CRM (mijozlar, bonus)", "-", "-", "+", "+"], ["Integratsiyalar", "Asosiy", "Asosiy", "Kengaytirilgan", "Kengaytirilgan"], ["API va moslash", "-", "-", "+", "+"], ["Texnik yordam", "Standart", "Standart", "Prioritet", "24/7 VIP"]] },
+  mine: { title: "Mening litsenziyam", key: "Litsenziya kaliti", plan: "Tarif", period: "Obuna muddati", branches: "Filiallar limiti", users: "Foydalanuvchilar limiti", now: "{{l}} (hozirda {{n}} ta)", renew: "Litsenziyani uzaytirish", none: "Litsenziya yo‘q" },
+  activate: { title: "Litsenziyani faollashtirish", sub: "Yangi litsenziya kalitini kiriting.", placeholder: "Litsenziya kaliti (masalan: DXN-XXXX-XXXX-XXXX-XXXX)", btn: "Faollashtirish", ok: "Litsenziya faollashtirildi: {{plan}}, {{ends}} gacha", invalid: "Kalit noto‘g‘ri", used: "Bu kalit avval ishlatilgan" },
+  pay: { title: "To‘lovlar tarixi", n: "#", day: "Sana", plan: "Tarif", months: "Muddat", amount: "Summa", status: "Holat", monthsV: "{{n}} oy", paid: "To‘langan", pending: "Kutilmoqda", invoice: "Hisob-faktura", print: "Chop etish", empty: "To‘lovlar yo‘q" },
+  limits: { title: "Foydalanish cheklovlari", branches: "Faol filiallar", users: "Faol foydalanuvchilar", full: "Limit to‘lgan: yangi qo‘shish uchun tarifni oshiring", ok: "Limit doirasida" },
+  note: "Eslatma:", noteText: "Obuna muddati tugashidan 7 kun oldin sizga bildirishnoma yuboriladi. Tarifni istalgan vaqtda yuqoriga (upgrade) yoki quyi (downgrade) qila olasiz.",
+};

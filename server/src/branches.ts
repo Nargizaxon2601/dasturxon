@@ -5,6 +5,7 @@ import path from "node:path";
 import { db } from "./db.js";
 import { audit } from "./audit.js";
 import { requireAuth } from "./auth.js";
+import { overLimit } from "./license.js";
 import { can } from "./rbac.js";
 import { dateTimeStr, dayStr } from "./time.js";
 
@@ -81,6 +82,7 @@ branchesRouter.post("/", can("branches", "create"), async (req, res) => {
   if (await db("branches").whereRaw("lower(name) = ?", [data.name.toLowerCase()]).first()) {
     return res.status(409).json({ error: "NAME_TAKEN" });
   }
+  if (data.is_active !== false && (await overLimit("branches"))) return res.status(409).json({ error: "PLAN_LIMIT" });
   const image = imageData ? await saveImage(imageData) : null;
   const [row] = await db("branches").insert({ ...data, image }).returning("id");
   const id = typeof row === "object" ? row.id : row;
@@ -98,6 +100,7 @@ branchesRouter.put("/:id", can("branches", "edit"), async (req, res) => {
   if (data.name && (await db("branches").whereRaw("lower(name) = ?", [data.name.toLowerCase()]).whereNot({ id }).first())) {
     return res.status(409).json({ error: "NAME_TAKEN" });
   }
+  if (data.is_active === true && !existing.is_active && (await overLimit("branches"))) return res.status(409).json({ error: "PLAN_LIMIT" });
   const patch: Record<string, unknown> = { ...data };
   if (imageData) patch.image = await saveImage(imageData);
   if (Object.keys(patch).length) await db("branches").where({ id }).update(patch);

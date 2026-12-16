@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "./db.js";
 import { audit } from "./audit.js";
 import { requireAuth } from "./auth.js";
+import { overLimit } from "./license.js";
 import { can } from "./rbac.js";
 import { checkPassword, setPassword } from "./securitySettings.js";
 import { addDays, dateTimeStr, dayStr } from "./time.js";
@@ -119,6 +120,7 @@ usersRouter.post("/", can("staff", "create"), async (req, res) => {
   if (await db("users").whereRaw("lower(username) = ?", [d.username.toLowerCase()]).first()) return res.status(409).json({ error: "USERNAME_TAKEN" });
   const pwErr = await checkPassword(d.password!);
   if (pwErr) return res.status(400).json({ error: pwErr });
+  if ((d.status ?? "active") === "active" && d.role !== "customer" && (await overLimit("users"))) return res.status(409).json({ error: "PLAN_LIMIT" });
   const [row] = await db("users").insert({
     full_name: d.fullName, username: d.username.toLowerCase(), phone: d.phone || null, email: d.email || null,
     role: d.role, branch_id: d.branchId ?? null, status: d.status ?? "active", hired_at: d.hiredAt || null,
@@ -157,6 +159,7 @@ usersRouter.put("/:id", can("staff", "edit"), async (req, res) => {
   if (d.email !== undefined) patch.email = d.email || null;
   if (d.role !== undefined) patch.role = d.role;
   if (d.branchId !== undefined) patch.branch_id = d.branchId;
+  if (d.status === "active" && u.status !== "active" && (await overLimit("users"))) return res.status(409).json({ error: "PLAN_LIMIT" });
   if (d.status !== undefined) {
     patch.status = d.status;
     if (d.status === "active") Object.assign(patch, { failed_attempts: 0, lock_reason: null, locked_at: null });

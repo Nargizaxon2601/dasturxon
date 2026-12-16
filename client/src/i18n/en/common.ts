@@ -33,5 +33,7 @@ export default {
   },
   payMethods: { cash: "cash", card: "card", click: "Click", payme: "Payme", uzum: "Uzum Pay" },
   passwordErrors: { PASSWORD_TOO_SHORT: "Password is too short (below the minimum length in security settings).", PASSWORD_WEAK: "Password must contain upper and lower case letters and a digit.", PASSWORD_REUSED: "This password was used before. Choose a new one." },
+  notifications: { license_expiring: "License expires in {{days}} days" },
+  planLimit: "Plan limit reached. Upgrade your plan in “License & plan”.",
   common: { save: "Save", cancel: "Cancel", close: "Close", viewAll: "View all", yes: "Yes", no: "No", saved: "Saved", error: "Something went wrong", today: "Today", yesterday: "Yesterday", pcs: "", active: "Active", inactive: "Inactive", delete: "Delete", edit: "Edit", search: "Search", all: "All", forbidden: "You don't have permission for this", days: "{{n}} days", minutes: "{{n}} min" },
 };

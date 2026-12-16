@@ -33,5 +33,7 @@ export default {
   },
   payMethods: { cash: "наличные", card: "карта", click: "Click", payme: "Payme", uzum: "Uzum Pay" },
   passwordErrors: { PASSWORD_TOO_SHORT: "Пароль слишком короткий (меньше минимальной длины в настройках безопасности).", PASSWORD_WEAK: "Пароль должен содержать заглавные и строчные буквы и цифры.", PASSWORD_REUSED: "Этот пароль уже использовался. Выберите новый." },
+  notifications: { license_expiring: "До окончания лицензии осталось {{days}} дн." },
+  planLimit: "Лимит тарифа исчерпан. Повысьте тариф в разделе «Лицензия и тариф».",
   common: { save: "Сохранить", cancel: "Отмена", close: "Закрыть", viewAll: "Смотреть все", yes: "Да", no: "Нет", saved: "Сохранено", error: "Произошла ошибка", today: "Сегодня", yesterday: "Вчера", pcs: "шт", active: "Активен", inactive: "Неактивен", delete: "Удалить", edit: "Редактировать", search: "Поиск", all: "Все", forbidden: "Нет прав на это действие", days: "{{n}} дн.", minutes: "{{n}} мин" },
 };

@@ -322,3 +322,17 @@ export const integrationsApi = {
   newKey: () => request<{ key: string }>("/admin/integrations/api-key", { method: "POST" }),
   webhook: (url: string) => request<{ ok: true }>("/admin/integrations/webhook/url", { method: "PUT", body: JSON.stringify({ url }) }),
 };
+
+// ===== Litsenziya =====
+export type PlanId = "starter" | "standard" | "professional" | "enterprise";
+export interface LicenseData {
+  plans: { id: PlanId; monthly: number; yearly: number; branches: number | null; users: number | null }[];
+  license: { key: string; plan: PlanId; starts: string; ends: string; daysLeft: number; active: boolean } | null;
+  usage: { branches: number; users: number };
+  payments: { id: number; invoice: string; day: string; plan: PlanId; months: number; amount: number; status: "paid" | "pending"; method: string | null }[];
+}
+export const licenseApi = {
+  get: () => request<LicenseData>("/admin/license"),
+  choose: (plan: PlanId, period: "monthly" | "yearly") => request<{ ok: true }>("/admin/license/plan", { method: "POST", body: JSON.stringify({ plan, period }) }),
+  activate: (key: string) => request<{ ok: true; plan: PlanId; ends: string }>("/admin/license/activate", { method: "POST", body: JSON.stringify({ key }) }),
+};

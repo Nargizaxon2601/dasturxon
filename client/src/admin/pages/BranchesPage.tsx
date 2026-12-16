@@ -52,8 +52,13 @@ export default function BranchesPage() {
   const active = all.filter((b) => b.isActive);
 
   async function toggleActive(b: Branch) {
-    await adminApi.updateBranch(b.id, { is_active: !b.isActive });
     setMenuFor(null);
+    try {
+      await adminApi.updateBranch(b.id, { is_active: !b.isActive });
+    } catch (e) {
+      showToast(e instanceof ApiError && e.code === "PLAN_LIMIT" ? t("admin.planLimit") : t("admin.common.error"));
+      return;
+    }
     await refreshAll();
   }
 
@@ -324,7 +329,7 @@ function BranchForm({ branch, onClose, onSaved }: { branch: Branch | null; onClo
       else await adminApi.createBranch(body);
       onSaved();
     } catch (err) {
-      setError(err instanceof ApiError && err.code === "NAME_TAKEN" ? t("admin.branchesPage.form.nameTaken") : t("admin.branchesPage.form.invalid"));
+      setError(err instanceof ApiError && err.code === "PLAN_LIMIT" ? t("admin.planLimit") : err instanceof ApiError && err.code === "NAME_TAKEN" ? t("admin.branchesPage.form.nameTaken") : t("admin.branchesPage.form.invalid"));
     } finally {
       setSaving(false);
     }

@@ -12,6 +12,7 @@ import SecurityPage from "./admin/pages/SecurityPage";
 import SettingsPage from "./admin/pages/SettingsPage";
 import LogPage from "./admin/pages/LogPage";
 import CatalogPage from "./admin/pages/CatalogPage";
+import LicensePage from "./admin/pages/LicensePage";
 import IntegrationsPage from "./admin/pages/IntegrationsPage";
 import BackupPage from "./admin/pages/BackupPage";
 
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="backup" element={<BackupPage />} />
         <Route path="catalog" element={<CatalogPage />} />
         <Route path="integrations" element={<IntegrationsPage />} />
+        <Route path="license" element={<LicensePage />} />
         <Route path="log" element={<LogPage />} />
         <Route path="security" element={<SecurityPage />} />
         <Route path="*" element={<PlaceholderPage />} />
