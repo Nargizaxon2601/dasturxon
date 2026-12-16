@@ -33,7 +33,8 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   if (res.status === 401 && token && !path.startsWith("/auth/login")) {
     // Seans tugagan (vaqt, admin yakunlagan yoki hisob bloklangan) -> kirish sahifasiga
     clearToken();
-    if (!location.pathname.startsWith("/login")) location.href = "/login?expired=1";
+    const base = import.meta.env.BASE_URL;
+    if (!location.pathname.startsWith(`${base}login`)) location.href = `${base}login?expired=1`;
   }
   if (!res.ok) throw new ApiError(res.status, data.error ?? "UNKNOWN");
   return data as T;

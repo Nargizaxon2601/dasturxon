@@ -70,3 +70,8 @@ Litsenziya kaliti yaratish (sotuvchi uchun): `cd server && npm run license:gen -
 Kalit imzosi `.env` dagi `LICENSE_SECRET` bilan tekshiriladi.
 
 Tashqi tizimlar uchun API: `GET /api/public/menu`, sarlavhada `X-API-Key` (Integratsiyalar bo'limida yaratiladi).
+
+## Onlayn demo (GitHub Pages)
+
+https://nargizaxon2601.github.io/dasturxon/ — backendsiz demo: ma'lumotlar `client/public/demo-data.json` dan olinadi, o'zgarishlar saqlanmaydi.
+Demo ma'lumotni yangilash: server ishlayotganda `node scripts/record-demo.mjs`. `main` ga push qilinganda `.github/workflows/pages.yml` avtomatik joylaydi.

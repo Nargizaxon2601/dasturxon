@@ -6,12 +6,20 @@ import "./i18n";
 import { AuthProvider } from "./lib/auth";
 import App from "./App";
 
-createRoot(document.getElementById("root")!).render(
+const demo = import.meta.env.VITE_DEMO === "1";
+const start = demo ? import("./demo/mock").then((m) => m.installDemo()) : Promise.resolve();
+
+start.then(() => createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
       <AuthProvider>
         <App />
       </AuthProvider>
+      {demo && (
+        <div className="fixed bottom-2 left-3 z-[100] rounded-xl bg-amber-500 px-3 py-1.5 text-[13px] font-semibold text-white shadow-lg">
+          Demo rejim: o‘zgarishlar saqlanmaydi
+        </div>
+      )}
     </BrowserRouter>
   </StrictMode>,
-);
+));

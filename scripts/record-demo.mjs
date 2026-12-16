@@ -1,0 +1,28 @@
+// Demo (GitHub Pages) uchun: ishlab turgan serverdan GET javoblarini yozib oladi.
+// Foydalanish: server ishlayotganda `node scripts/record-demo.mjs`
+import fs from "node:fs";
+const API = process.env.API ?? "http://localhost:4000/api";
+const login = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login: "admin", password: "demo123" }) })).json();
+const H = { Authorization: `Bearer ${login.token}` };
+const get = async (p) => (await fetch(API + p, { headers: H })).json();
+const out = {};
+const rec = async (p) => { out[p] = await get(p); };
+const urls = ["/settings", "/admin/notifications", "/admin/branches?q=&status=all", "/admin/branches?q=&status=active", "/admin/branches?q=&status=inactive",
+  "/admin/users?q=&role=&branch=&page=1&limit=10", "/admin/users?page=2&limit=10", "/admin/users?page=3&limit=10", "/admin/users/activity", "/admin/roles",
+  "/admin/settings", "/admin/settings/system", "/admin/security", "/admin/backup", "/admin/catalog?status=all", "/admin/catalog/refs", "/admin/integrations", "/admin/license"];
+for (const b of ["all", "1", "2", "3"]) urls.push(`/admin/dashboard?branch=${b}`, `/admin/catalog?status=all&branch=${b}`);
+for (const r of ["admin", "manager", "cashier", "waiter", "kitchen", "storekeeper", "courier", "call_center"]) urls.push(`/admin/users?role=${r}&page=1&limit=10`);
+for (const s of ["active", "unavailable", "inactive"]) urls.push(`/admin/catalog?status=${s}`);
+for (const tab of ["all", "logins", "changes", "deletes", "settings", "security", "audit"]) for (const page of [1, 2, 3]) urls.push(`/admin/logs?tab=${tab}&page=${page}&limit=10`);
+for (const u of urls) await rec(u);
+for (const u of out["/admin/users?q=&role=&branch=&page=1&limit=10"].items) await rec(`/admin/users/${u.id}`);
+for (const r of out["/admin/roles"].roles) { await rec(`/admin/roles/${r.id}/users`); await rec(`/admin/roles/${r.id}/activity`); }
+for (const d of out["/admin/catalog?status=all"].dishes) await rec(`/admin/catalog/dishes/${d.id}`);
+const users = {};
+for (const l of ["admin", "menejer", "ofitsiant", "oshxona", "kassir", "omborchi", "kuryer"]) {
+  const r = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login: l, password: "demo123" }) })).json();
+  users[l] = r.user;
+}
+out.__users = users;
+fs.writeFileSync("client/public/demo-data.json", JSON.stringify(out));
+console.log("yozildi:", Object.keys(out).length, "ta javob");
