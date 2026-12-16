@@ -53,3 +53,20 @@ Hamma uchun parol: `demo123`. Kirish sahifasida rol kartochkasini bossangiz, log
 ## Tayyor ekranlar
 
 - [x] Kirish sahifasi (til tanlash, login, parolni ko'rsatish/yashirish, "Meni eslab qolish", rollar)
+
+## Administrator paneli bo'limlari
+
+| Bo'lim | Nima qiladi |
+|---|---|
+| Xavfsizlik | Parol siyosati, seanslar, bloklash, IP cheklash, avtomatik chiqish |
+| Tizim sozlamalari | Umumiy, to'lov va kassa, chek va printer, bildirishnoma, texnik ma'lumot |
+| Tizim jurnali | Barcha amallar, filtrlar, statistika, CSV eksport, tozalash |
+| Zaxira nusxa | Haqiqiy zaxira (baza + fayllar), tiklash, avtomatik jadval (`server/backups/`) |
+| Menyu va kataloglar | Taomlar, retsept bo'yicha tannarx va marja, kategoriya, set, aksiya, modifikator |
+| Integratsiyalar | Click, Payme, Telegram va boshqalar. Kalitlar kodda emas, panelda kiritiladi |
+| Litsenziya va tarif | Tariflar, filial/foydalanuvchi limitlari, kalit bilan faollashtirish |
+
+Litsenziya kaliti yaratish (sotuvchi uchun): `cd server && npm run license:gen -- professional`.
+Kalit imzosi `.env` dagi `LICENSE_SECRET` bilan tekshiriladi.
+
+Tashqi tizimlar uchun API: `GET /api/public/menu`, sarlavhada `X-API-Key` (Integratsiyalar bo'limida yaratiladi).

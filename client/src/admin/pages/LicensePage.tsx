@@ -90,7 +90,7 @@ export default function LicensePage() {
         {data?.plans.map((p) => {
           const isCur = lic?.plan === p.id;
           const { Icon, cls } = PLAN_ICON[p.id];
-          const monthlyShown = period === "yearly" ? Math.round(p.yearly / 12 / 1000) * 1000 : p.monthly;
+          const monthlyShown = p.monthly;
           return (
             <div key={p.id} className={`relative flex flex-col rounded-2xl p-3 ring-1 ${isCur ? "bg-brand-500/5 ring-2 ring-brand-600" : "ring-slate-200"}`}>
               {isCur && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-600 px-3 py-0.5 text-[12.5px] font-medium text-white">{t(`${k}.current`)}</span>}
@@ -204,7 +204,7 @@ export default function LicensePage() {
         {cards.map((c) => (
           <div key={c.label} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3.5 shadow-[0_2px_14px_rgba(15,40,25,0.06)] ring-1 ring-black/[0.04]">
             <IconTile tone={c.tone} size="lg"><c.Icon className="h-8 w-8" /></IconTile>
-            <div className="min-w-0"><div className="truncate text-[13.5px] text-slate-700">{c.label}</div><div className="text-[21px] font-bold whitespace-nowrap">{c.value}</div></div>
+            <div className="min-w-0"><div className="truncate text-[13.5px] text-slate-700">{c.label}</div><div className="truncate text-[19px] font-bold whitespace-nowrap">{c.value}</div></div>
           </div>
         ))}
       </div>

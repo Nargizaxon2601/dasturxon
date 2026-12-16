@@ -508,7 +508,7 @@ function Receipt({ g, main }: { g: GeneralSettings; main: { city: string; distri
         {g.receipt.showLogo && (
           <div className="flex flex-col items-center">
             {g.logo ? <img src={g.logo} alt="" className="h-14 object-contain" /> : <LogoMark className="h-12 w-14" />}
-            <Wordmark className="text-[22px] leading-none text-slate-900" />
+            <Wordmark className="text-[22px] leading-none !text-slate-900" />
           </div>
         )}
         <div className="text-center text-[15px]">{g.restaurantName}</div>
