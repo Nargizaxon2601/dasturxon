@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { db, Role, UserRow } from "./db.js";
 import { requireAuth } from "./auth.js";
+import { can } from "./rbac.js";
 import { addDays, dayStr, parseDay } from "./time.js";
 
 export function requireRole(...roles: Role[]) {
@@ -13,7 +14,7 @@ export function requireRole(...roles: Role[]) {
 }
 
 export const adminRouter = Router();
-adminRouter.use(requireAuth, requireRole("admin"));
+adminRouter.use(requireAuth);
 
 const pct = (cur: number, prev: number) => (prev ? Math.round(((cur - prev) / prev) * 1000) / 10 : 0);
 const num = (v: unknown) => Number(v ?? 0);
@@ -34,7 +35,7 @@ async function revenueBetween(branchId: number | null, from: string, to: string)
 
 const MODULES = ["orders", "menu", "stock", "staff", "crm", "delivery", "statistics", "reports"];
 
-adminRouter.get("/dashboard", async (req, res) => {
+adminRouter.get("/dashboard", can("dashboard", "view"), async (req, res) => {
   const branchParam = String(req.query.branch ?? "all");
   const branchId = branchParam === "all" ? null : Number(branchParam) || null;
 
@@ -51,7 +52,7 @@ adminRouter.get("/dashboard", async (req, res) => {
 
   // --- statistika kartalari ---
   const branches = await db("branches").where("is_active", true).select("id", "name", "city").orderBy("id");
-  const staffQ = db("users").whereNot("role", "customer").andWhere("is_active", true);
+  const staffQ = db("users").whereNot("role", "customer");
   if (branchId) staffQ.andWhere("branch_id", branchId);
   const staff = num((await staffQ.count<{ c: number }[]>({ c: "*" }))[0].c);
 
@@ -178,14 +179,14 @@ adminRouter.get("/dashboard", async (req, res) => {
   });
 });
 
-adminRouter.get("/notifications", async (_req, res) => {
+adminRouter.get("/notifications", can("dashboard", "view"), async (_req, res) => {
   const rows = await db("notifications").where({ user_id: res.locals.user.id }).orderBy("created_at", "desc").limit(20);
   res.json({
     items: rows.map((n: any) => ({ id: n.id, type: n.type, params: JSON.parse(n.params), read: !!n.is_read, at: n.created_at })),
   });
 });
 
-adminRouter.post("/notifications/read", async (_req, res) => {
+adminRouter.post("/notifications/read", can("dashboard", "view"), async (_req, res) => {
   await db("notifications").where({ user_id: res.locals.user.id }).update({ is_read: true });
   res.json({ ok: true });
 });

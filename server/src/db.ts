@@ -22,7 +22,8 @@ export const ROLES = [
   "courier",
   "customer",
 ] as const;
-export type Role = (typeof ROLES)[number];
+/** Tizim rollari kodlari. Maxsus rollar ham bo'lishi mumkin, shuning uchun foydalanuvchi roli — oddiy matn. */
+export type Role = (typeof ROLES)[number] | (string & {});
 
 export interface UserRow {
   id: number;
@@ -30,7 +31,13 @@ export interface UserRow {
   email: string | null;
   full_name: string;
   role: Role;
+  phone: string | null;
+  branch_id: number | null;
   password_hash: string;
-  is_active: boolean | number;
+  status: "active" | "blocked" | "inactive";
+  hired_at: string | null;
+  work_start: string | null;
+  work_end: string | null;
+  rating: number | null;
   created_at: string;
 }

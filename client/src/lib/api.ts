@@ -117,3 +117,48 @@ export const adminApi = {
     request<{ ok: true }>(`/admin/branches/${id}`, { method: "PUT", body: JSON.stringify(b) }),
   deleteBranch: (id: number) => request<{ ok: true }>(`/admin/branches/${id}`, { method: "DELETE" }),
 };
+
+export type UserStatus = "active" | "blocked" | "inactive";
+export interface StaffUser {
+  id: number; username: string; fullName: string; phone: string | null; email: string | null;
+  role: string; roleName: string; roleIcon: string; branchId: number | null; branchName: string | null;
+  status: UserStatus; hiredAt: string | null; workStart: string | null; workEnd: string | null; rating: number | null;
+}
+export interface UsersList {
+  items: StaffUser[]; total: number; page: number; limit: number;
+  stats: { total: number; active: number; blocked: number; inactive: number; roles: number; permissions: number };
+}
+export interface StaffInput {
+  fullName?: string; username?: string; phone?: string | null; email?: string | null; role?: string;
+  branchId?: number | null; status?: UserStatus; hiredAt?: string | null; workStart?: string | null; workEnd?: string | null; password?: string;
+}
+export interface RoleInfo {
+  id: number; code: string; name: string; description: string; icon: string; isSystem: boolean; isActive: boolean; locked: boolean;
+  users: number; flags: Record<string, boolean>; permissions: string[]; createdAt: string; updatedAt: string;
+}
+export interface RolesData {
+  modules: string[]; actions: string[]; flags: string[]; roles: RoleInfo[];
+  stats: { roles: number; users: number; permissions: number; active: number; system: number; custom: number };
+}
+export interface LogItem { id: number; type: string; params: Record<string, string>; at: string; actor: string | null }
+
+export const usersApi = {
+  list: (p: { q?: string; role?: string; branch?: string; page?: number; limit?: number }) =>
+    request<UsersList>(`/admin/users?${new URLSearchParams(Object.entries(p).map(([k, v]) => [k, String(v ?? "")]))}`),
+  get: (id: number) => request<{ user: StaffUser; permissions: { module: string; action: string }[]; stats30: { orders: number; sales: number; rating: number | null } }>(`/admin/users/${id}`),
+  activity: () => request<{ items: LogItem[] }>("/admin/users/activity"),
+  create: (b: StaffInput) => request<{ id: number }>("/admin/users", { method: "POST", body: JSON.stringify(b) }),
+  update: (id: number, b: StaffInput) => request<{ ok: true }>(`/admin/users/${id}`, { method: "PUT", body: JSON.stringify(b) }),
+  remove: (id: number) => request<{ ok: true }>(`/admin/users/${id}`, { method: "DELETE" }),
+};
+
+export const rolesApi = {
+  list: () => request<RolesData>("/admin/roles"),
+  users: (id: number) => request<{ items: { id: number; fullName: string; phone: string | null; status: UserStatus; branch: string | null }[] }>(`/admin/roles/${id}/users`),
+  activity: (id: number) => request<{ items: LogItem[] }>(`/admin/roles/${id}/activity`),
+  create: (b: { name: string; description?: string; copyFrom?: number | null }) => request<{ id: number }>("/admin/roles", { method: "POST", body: JSON.stringify(b) }),
+  update: (id: number, b: { name?: string; description?: string; isActive?: boolean; permissions?: string[]; flags?: Record<string, boolean> }) =>
+    request<{ ok: true }>(`/admin/roles/${id}`, { method: "PUT", body: JSON.stringify(b) }),
+  reset: (id: number) => request<{ ok: true }>(`/admin/roles/${id}/reset`, { method: "POST" }),
+  remove: (id: number) => request<{ ok: true }>(`/admin/roles/${id}`, { method: "DELETE" }),
+};

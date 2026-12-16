@@ -6,6 +6,8 @@ import AdminLayout from "./admin/AdminLayout";
 import DashboardPage from "./admin/pages/DashboardPage";
 import BranchesPage from "./admin/pages/BranchesPage";
 import PlaceholderPage from "./admin/pages/PlaceholderPage";
+import UsersPage from "./admin/pages/UsersPage";
+import RolesPage from "./admin/pages/RolesPage";
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -17,6 +19,8 @@ export default function App() {
       <Route path="/admin" element={user?.role === "admin" ? <AdminLayout /> : <Navigate to={user ? "/" : "/login"} replace />}>
         <Route index element={<DashboardPage />} />
         <Route path="branches" element={<BranchesPage />} />
+        <Route path="users" element={<UsersPage />} />
+        <Route path="roles" element={<RolesPage />} />
         <Route path="*" element={<PlaceholderPage />} />
       </Route>
       <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : <HomePage />} />

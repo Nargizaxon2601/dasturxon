@@ -39,7 +39,7 @@ authRouter.post("/login", async (req, res) => {
     .first();
 
   // Login yoki parol xato bo'lsa bir xil javob (qaysi biri xatoligi oshkor qilinmaydi)
-  if (!user || !user.is_active || !(await bcrypt.compare(password, user.password_hash))) {
+  if (!user || user.status !== "active" || !(await bcrypt.compare(password, user.password_hash))) {
     return res.status(401).json({ error: "INVALID_CREDENTIALS" });
   }
 

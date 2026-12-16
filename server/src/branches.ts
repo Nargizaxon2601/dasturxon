@@ -4,11 +4,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { db } from "./db.js";
 import { requireAuth } from "./auth.js";
-import { requireRole } from "./admin.js";
+import { can } from "./rbac.js";
 import { dateTimeStr, dayStr } from "./time.js";
 
 export const branchesRouter = Router();
-branchesRouter.use(requireAuth, requireRole("admin"));
+branchesRouter.use(requireAuth);
 
 const branchSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -41,7 +41,7 @@ async function log(userId: number, type: string, params: object) {
 const bool = (v: unknown) => v === true || v === 1 || v === "1";
 
 /** Ro'yxat: qidiruv (nom, manzil, telefon) va holat filtri; xodimlar soni va bugungi tushum bilan */
-branchesRouter.get("/", async (req, res) => {
+branchesRouter.get("/", can("branches", "view"), async (req, res) => {
   const q = String(req.query.q ?? "").trim().toLowerCase();
   const status = String(req.query.status ?? "all");
   const today = dayStr(new Date());
@@ -60,7 +60,7 @@ branchesRouter.get("/", async (req, res) => {
   }
   const rows = await query;
 
-  const staff = await db("users").whereNot("role", "customer").andWhere("is_active", true)
+  const staff = await db("users").whereNot("role", "customer")
     .select("branch_id").count({ c: "*" }).groupBy("branch_id");
   const staffMap = new Map(staff.map((s: any) => [Number(s.branch_id), Number(s.c)]));
   const rev = await db("orders").where("day", today).whereNot("status", "cancelled")
@@ -76,7 +76,7 @@ branchesRouter.get("/", async (req, res) => {
   });
 });
 
-branchesRouter.post("/", async (req, res) => {
+branchesRouter.post("/", can("branches", "create"), async (req, res) => {
   const parsed = branchSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "VALIDATION", issues: parsed.error.issues });
   const { imageData, ...data } = parsed.data;
@@ -90,7 +90,7 @@ branchesRouter.post("/", async (req, res) => {
   res.status(201).json({ id });
 });
 
-branchesRouter.put("/:id", async (req, res) => {
+branchesRouter.put("/:id", can("branches", "edit"), async (req, res) => {
   const id = Number(req.params.id);
   const existing = await db("branches").where({ id }).first();
   if (!existing) return res.status(404).json({ error: "NOT_FOUND" });
@@ -107,7 +107,7 @@ branchesRouter.put("/:id", async (req, res) => {
   res.json({ ok: true });
 });
 
-branchesRouter.delete("/:id", async (req, res) => {
+branchesRouter.delete("/:id", can("branches", "delete"), async (req, res) => {
   const id = Number(req.params.id);
   const existing = await db("branches").where({ id }).first();
   if (!existing) return res.status(404).json({ error: "NOT_FOUND" });
