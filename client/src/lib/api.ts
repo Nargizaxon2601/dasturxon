@@ -219,3 +219,28 @@ export const settingsApi = {
   deleteLogo: () => request<{ logo: null }>("/admin/settings/logo", { method: "DELETE" }),
   system: () => request<SystemInfo>("/admin/settings/system"),
 };
+
+// ===== Tizim jurnali =====
+export interface LogRow {
+  id: number; at: string; type: string; module: string; action: string; level: "info" | "warning" | "critical"; ip: string | null; device: string | null;
+  params: Record<string, string>; details: { before?: unknown; after?: unknown } | null; user: { id: number; name: string; role: string } | null;
+}
+export interface LogsData {
+  items: LogRow[]; total: number; page: number; limit: number;
+  stats: { all: number; logins: number; changes: number; deletes: number; settings: number; security: number; other: number };
+  alerts: LogRow[]; users: { id: number; name: string }[];
+}
+const qs = (p: Record<string, string | number | undefined>) => new URLSearchParams(Object.entries(p).filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => [k, String(v)])).toString();
+export const logsApi = {
+  list: (p: Record<string, string | number | undefined>) => request<LogsData>(`/admin/logs?${qs(p)}`),
+  clear: (olderThanDays: number) => request<{ ok: true; count: number }>("/admin/logs/clear", { method: "POST", body: JSON.stringify({ olderThanDays }) }),
+  /** CSV faylni token bilan yuklab olish */
+  async download(p: Record<string, string | number | undefined>) {
+    const res = await fetch(`/api/admin/logs/export?${qs(p)}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+    if (!res.ok) throw new ApiError(res.status, "EXPORT_FAILED");
+    const url = URL.createObjectURL(await res.blob());
+    const a = Object.assign(document.createElement("a"), { href: url, download: (res.headers.get("Content-Disposition")?.match(/filename="(.+)"/)?.[1]) ?? "log.csv" });
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+};
