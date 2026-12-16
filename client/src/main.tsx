@@ -5,6 +5,9 @@ import "./index.css";
 import "./i18n";
 import { AuthProvider } from "./lib/auth";
 import App from "./App";
+import { fitToScreen } from "./lib/fit";
+
+fitToScreen();
 
 const demo = import.meta.env.VITE_DEMO === "1";
 const start = demo ? import("./demo/mock").then((m) => m.installDemo()) : Promise.resolve();

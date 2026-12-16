@@ -15,7 +15,7 @@ function Toast() {
 export default function AdminLayout() {
   return (
     <AdminProvider>
-      <div className="flex min-h-screen bg-[#f3f6f4]">
+      <div className="flex min-h-[var(--vh)] bg-[#f3f6f4]">
         <Sidebar />
         <main className="min-w-0 flex-1 px-6 pt-4 pb-6">
           <Outlet />

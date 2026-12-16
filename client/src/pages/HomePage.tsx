@@ -8,7 +8,7 @@ export default function HomePage() {
   const { user, logout } = useAuth();
   if (!user) return null;
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
+    <div className="flex min-h-[var(--vh)] items-center justify-center p-6">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-lg ring-1 ring-black/5">
         <p className="text-slate-500">{t("home.welcome")},</p>
         <h1 className="mt-1 text-3xl font-bold">{user.fullName}</h1>

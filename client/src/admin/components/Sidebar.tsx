@@ -26,7 +26,7 @@ export function Sidebar() {
   const { data } = useAdmin();
 
   return (
-    <aside className="sticky top-0 flex h-screen w-[260px] shrink-0 flex-col bg-[linear-gradient(180deg,#0a4a2a_0%,#063d22_100%)] text-white">
+    <aside className="sticky top-0 flex h-[var(--vh)] w-[260px] shrink-0 flex-col bg-[linear-gradient(180deg,#0a4a2a_0%,#063d22_100%)] text-white">
       <div className="flex flex-col items-center px-4 pt-3 pb-3">
         <LogoMark className="h-14 w-16" />
         <Wordmark className="text-[26px] leading-none" />

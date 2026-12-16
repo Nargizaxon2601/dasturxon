@@ -65,7 +65,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#f4f6f5]">
+    <div className="relative min-h-[var(--vh)] overflow-hidden bg-[#f4f6f5]">
       {/* ===== Chap panel: brend va imkoniyatlar ===== */}
       <aside className="absolute inset-y-0 left-0 hidden w-[58%] overflow-hidden bg-brand-900 lg:block">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,#0f5c32_0%,#063d22_55%,#032a17_100%)]" />
@@ -105,7 +105,7 @@ export default function LoginPage() {
       </aside>
 
       {/* ===== O'ng panel: kirish formasi ===== */}
-      <main className="relative ml-auto flex min-h-screen w-full flex-col lg:w-[56%]">
+      <main className="relative ml-auto flex min-h-[var(--vh)] w-full flex-col lg:w-[56%]">
         {/* egri chiziqli ajratgich */}
         <svg
           className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
