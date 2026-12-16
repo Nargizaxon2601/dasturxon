@@ -5,3 +5,5 @@ server/data/*.sqlite
 *.log
 .DS_Store
 server/backups/
+server/data/*.sqlite-*
+*.json.gz
