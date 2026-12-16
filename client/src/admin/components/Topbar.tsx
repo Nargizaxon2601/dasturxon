@@ -9,7 +9,7 @@ import { FlagGB, FlagRU, FlagUZ } from "../../components/Flags";
 import { useAdmin } from "../AdminContext";
 
 /** Tashqariga bosilganda yopiladigan ochiluvchi menyu */
-function Dropdown({ button, children, align = "right" }: { button: (open: boolean) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right" }) {
+export function Dropdown({ button, children, align = "right" }: { button: (open: boolean) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right" }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -29,17 +29,17 @@ function Dropdown({ button, children, align = "right" }: { button: (open: boolea
   );
 }
 
-const pill = "flex h-[52px] items-center gap-2.5 rounded-2xl bg-white px-4 shadow-[0_2px_12px_rgba(0,0,0,0.06)] ring-1 ring-black/5 hover:bg-slate-50";
+export const pill = "flex h-[52px] items-center gap-2.5 rounded-2xl bg-white px-4 shadow-[0_2px_12px_rgba(0,0,0,0.06)] ring-1 ring-black/5 hover:bg-slate-50";
 const LANGS = [
   { code: "uz", label: "UZ", Flag: FlagUZ },
   { code: "ru", label: "RU", Flag: FlagRU },
   { code: "en", label: "EN", Flag: FlagGB },
 ];
 
-export function Topbar({ title, subtitle, back, icon }: { title: ReactNode; subtitle: ReactNode; back?: boolean; icon?: ReactNode }) {
+export function Topbar({ title, subtitle, back, icon, extra }: { title: ReactNode; subtitle: ReactNode; back?: boolean; icon?: ReactNode; extra?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
-  const { branch, setBranch, data, reload } = useAdmin();
+  const { branch, setBranch, data, reload, locked } = useAdmin();
   const navigate = useNavigate();
   const [notes, setNotes] = useState<Notification[]>([]);
   const [isFull, setIsFull] = useState(!!document.fullscreenElement);
@@ -78,7 +78,7 @@ export function Topbar({ title, subtitle, back, icon }: { title: ReactNode; subt
       >
         {(close) => (
           <>
-            {[{ id: "all", name: t("admin.allBranches") }, ...(data?.branches ?? []).map((b) => ({ id: String(b.id), name: b.name }))].map((b) => (
+            {[...(locked ? [] : [{ id: "all", name: t("admin.allBranches") }]), ...(data?.branches ?? []).map((b) => ({ id: String(b.id), name: b.name }))].map((b) => (
               <button
                 key={b.id}
                 onClick={() => { setBranch(b.id); close(); }}
@@ -90,6 +90,7 @@ export function Topbar({ title, subtitle, back, icon }: { title: ReactNode; subt
           </>
         )}
       </Dropdown>
+      {extra}
 
       <Dropdown
         button={() => (

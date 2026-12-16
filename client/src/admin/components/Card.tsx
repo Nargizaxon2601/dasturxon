@@ -4,10 +4,10 @@ export function Card({ className = "", children }: { className?: string; childre
   return <section className={`rounded-2xl bg-white p-4 shadow-[0_2px_14px_rgba(15,40,25,0.06)] ring-1 ring-black/[0.04] ${className}`}>{children}</section>;
 }
 
-export function CardTitle({ children, extra, right }: { children: ReactNode; extra?: ReactNode; right?: ReactNode }) {
+export function CardTitle({ children, extra, right, small }: { children: ReactNode; extra?: ReactNode; right?: ReactNode; small?: boolean }) {
   return (
-    <div className="mb-3 flex items-center gap-2">
-      <h2 className="text-[19px] font-bold tracking-tight">
+    <div className={`flex items-center gap-2 ${small ? "mb-2" : "mb-3"}`}>
+      <h2 className={`font-bold tracking-tight ${small ? "truncate text-[17.5px] whitespace-nowrap" : "text-[19px]"}`}>
         {children} {extra && <span className="text-[14px] font-normal whitespace-nowrap text-slate-600">{extra}</span>}
       </h2>
       {right && <div className="ml-auto">{right}</div>}

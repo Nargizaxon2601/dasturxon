@@ -15,11 +15,25 @@ import CatalogPage from "./admin/pages/CatalogPage";
 import LicensePage from "./admin/pages/LicensePage";
 import IntegrationsPage from "./admin/pages/IntegrationsPage";
 import BackupPage from "./admin/pages/BackupPage";
+import ManagerLayout from "./manager/ManagerLayout";
+import MDashboard from "./manager/pages/DashboardPage";
+import MSummary from "./manager/pages/SummaryPage";
+import MOrders from "./manager/pages/OrdersPage";
+import MTables from "./manager/pages/TablesPage";
+import MStock from "./manager/pages/StockPage";
+import MStaff from "./manager/pages/StaffPage";
+import MCrm from "./manager/pages/CrmPage";
+import MFinance from "./manager/pages/FinancePage";
+import MReports from "./manager/pages/ReportsPage";
+import MSchedule from "./manager/pages/SchedulePage";
+import MTasks from "./manager/pages/TasksPage";
+import MNotifications from "./manager/pages/NotificationsPage";
+import { BookOpen, Tag } from "lucide-react";
 
 export default function App() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  const home = user?.role === "admin" ? "/admin" : "/";
+  const home = user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : "/";
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to={home} replace /> : <LoginPage />} />
@@ -37,7 +51,24 @@ export default function App() {
         <Route path="security" element={<SecurityPage />} />
         <Route path="*" element={<PlaceholderPage />} />
       </Route>
-      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : <HomePage />} />
+      <Route path="/manager" element={user?.role === "manager" ? <ManagerLayout /> : <Navigate to={user ? "/" : "/login"} replace />}>
+        <Route index element={<MDashboard />} />
+        <Route path="summary" element={<MSummary />} />
+        <Route path="orders" element={<MOrders />} />
+        <Route path="tables" element={<MTables />} />
+        <Route path="menu" element={<CatalogPage key="menu" icon={<BookOpen />} title="manager.menu.menu" />} />
+        <Route path="stock" element={<MStock />} />
+        <Route path="staff" element={<MStaff />} />
+        <Route path="crm" element={<MCrm />} />
+        <Route path="promos" element={<CatalogPage key="promos" initialTab="promos" icon={<Tag />} title="manager.menu.promos" />} />
+        <Route path="finance" element={<MFinance />} />
+        <Route path="reports" element={<MReports />} />
+        <Route path="schedule" element={<MSchedule />} />
+        <Route path="tasks" element={<MTasks />} />
+        <Route path="notifications" element={<MNotifications />} />
+        <Route path="*" element={<Navigate to="/manager" replace />} />
+      </Route>
+      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : user.role === "manager" ? <Navigate to="/manager" replace /> : <HomePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

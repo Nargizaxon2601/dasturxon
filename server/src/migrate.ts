@@ -2,6 +2,7 @@ import { db } from "./db.js";
 import { migrateCatalog } from "./catalogDb.js";
 import { migrateIntegrations } from "./integrations.js";
 import { migrateLicense } from "./license.js";
+import { migrateManager } from "./managerDb.js";
 import { seed } from "./seed.js";
 
 export const ORDER_STATUSES = ["new", "preparing", "ready", "delivering", "completed", "cancelled"] as const;
@@ -186,6 +187,7 @@ export async function migrate() {
   await migrateCatalog();
   await migrateIntegrations();
   await migrateLicense();
+  await migrateManager();
 }
 
 if (process.argv[1]?.endsWith("migrate.ts") || process.argv[1]?.endsWith("migrate.js")) {

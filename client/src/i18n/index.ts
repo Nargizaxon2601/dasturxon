@@ -9,6 +9,7 @@ import adminEn from "./admin.en";
 import admin2Uz from "./admin2.uz";
 import admin2Ru from "./admin2.ru";
 import admin2En from "./admin2.en";
+import managerUz from "./manager.uz";
 
 type Tree = { [k: string]: unknown };
 /** Ichma-ich obyektlarni birlashtirish (keyingi bo'lim tarjimalari asosiysini to'ldiradi) */
@@ -27,9 +28,9 @@ const saved = localStorage.getItem("lang") as Lang | null;
 
 i18n.use(initReactI18next).init({
   resources: {
-    uz: { translation: { ...uz, admin: merge(adminUz, admin2Uz) } },
-    ru: { translation: { ...ru, admin: merge(adminRu, admin2Ru) } },
-    en: { translation: { ...en, admin: merge(adminEn, admin2En) } },
+    uz: { translation: { ...uz, admin: merge(adminUz, admin2Uz), manager: managerUz } },
+    ru: { translation: { ...ru, admin: merge(adminRu, admin2Ru), manager: managerUz } },
+    en: { translation: { ...en, admin: merge(adminEn, admin2En), manager: managerUz } },
   },
   lng: saved && LANGS.includes(saved) ? saved : "uz",
   fallbackLng: "uz",

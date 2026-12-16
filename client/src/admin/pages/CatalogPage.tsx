@@ -34,11 +34,11 @@ const emptyDraft = (cat: number, branches: number[]): Draft => ({
   recipe: [], recipeView: [], modifiers: [], branches, image: null,
 });
 
-export default function CatalogPage() {
+export default function CatalogPage({ initialTab = "dishes", title, icon }: { initialTab?: (typeof TABS)[number]; title?: string; icon?: ReactNode } = {}) {
   const { t } = useTranslation();
   const { showToast, branch, data: dash } = useAdmin();
   const k = "admin.catalogPage";
-  const [tab, setTab] = useState<(typeof TABS)[number]>("dishes");
+  const [tab, setTab] = useState<(typeof TABS)[number]>(initialTab);
   const [data, setData] = useState<CatalogData | null>(null);
   const [refs, setRefs] = useState<CatalogRefs | null>(null);
   const [q, setQ] = useState("");
@@ -301,7 +301,7 @@ export default function CatalogPage() {
 
   return (
     <>
-      <Topbar icon={<BookOpen />} title={t(`${k}.title`)} subtitle={t(`${k}.subtitle`)} />
+      <Topbar icon={icon ?? <BookOpen />} title={title ? t(title) : t(`${k}.title`)} subtitle={t(`${k}.subtitle`)} />
       <div className="grid grid-cols-6 gap-3">
         {statCards.map((c) => (
           <div key={c.key} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3.5 shadow-[0_2px_14px_rgba(15,40,25,0.06)] ring-1 ring-black/[0.04]">

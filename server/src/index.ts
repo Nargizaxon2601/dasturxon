@@ -14,6 +14,7 @@ import { licenseRouter } from "./license.js";
 import { integrationsRouter, publicApiRouter } from "./integrations.js";
 import { backupRouter, startBackupScheduler } from "./backup.js";
 import { securityRouter } from "./security.js";
+import { managerRouter } from "./manager.js";
 
 const app = express();
 app.use(cors({ origin: config.clientOrigin }));
@@ -35,6 +36,7 @@ app.use("/api/admin/integrations", integrationsRouter);
 app.use("/api/public", publicApiRouter);
 app.use("/api/admin/backup", backupRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/manager", managerRouter);
 
 migrate().then(() => {
   startBackupScheduler();
