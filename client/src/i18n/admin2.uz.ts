@@ -1,6 +1,7 @@
 import common from "./uz/common";
 import settings from "./uz/settings";
 import logs from "./uz/logs";
+import backup from "./uz/backup";
 import security from "./uz/security";
 
-export default { ...common, securityPage: security, settingsPage: settings, logsPage: logs };
+export default { ...common, securityPage: security, settingsPage: settings, logsPage: logs, backupPage: backup };

@@ -162,6 +162,23 @@ export async function migrate() {
     });
   }
 
+  if (!(await db.schema.hasTable("backups"))) {
+    await db.schema.createTable("backups", (t) => {
+      t.increments("id").primary();
+      t.string("file", 120);
+      t.bigInteger("size").notNullable().defaultTo(0);
+      t.enu("type", ["auto", "manual"]).notNullable();
+      t.enu("status", ["ok", "failed", "running"]).notNullable();
+      t.string("storage", 20).notNullable().defaultTo("local");
+      t.text("parts").notNullable().defaultTo("[]");
+      t.string("started_at", 19).notNullable();
+      t.string("finished_at", 19);
+      t.string("error", 200);
+      t.integer("user_id").references("users.id").onDelete("SET NULL");
+      t.string("created_at", 19).notNullable();
+    });
+  }
+
   await seed();
 }
 

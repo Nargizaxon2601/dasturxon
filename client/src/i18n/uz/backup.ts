@@ -1,0 +1,17 @@
+export default {
+  title: "Zaxira nusxa (Backup)",
+  subtitle: "Tizim ma’lumotlarini zaxiralash, saqlash va tiklash.",
+  stats: { last: "Oxirgi zaxira nusxa", auto: "Avtomatik zaxiralash", count: "Jami zaxira nusxalar", size: "Umumiy hajm", on: "Faol", off: "O‘chirilgan", none: "Hali yo‘q" },
+  tabs: { overview: "Umumiy ma’lumot", history: "Zaxira nusxalar tarixi", recovery: "Tiklash (Recovery)", settings: "Avtomatik zaxira sozlamalari", storage: "Saqlash joylari", contents: "Ma’lumotlar tarkibi" },
+  status: { title: "Zaxira nusxa holati", ok: "Muvaffaqiyatli", failed: "Xatolik", running: "Bajarilmoqda", data: "Zaxiralangan ma’lumotlar", size: "Zaxira nusxa hajmi", start: "Boshlanish vaqti", end: "Tugash vaqti", duration: "Davomiyligi", where: "Saqlash joyi", local: "Mahalliy server (Local)", cloud: "Bulut (Cloud)", empty: "Hali zaxira nusxa olinmagan" },
+  parts: { db: "Ma’lumotlar bazasi (asosiy)", files: "Fayllar (rasmlar, hujjatlar, shablonlar)", settings: "Tizim sozlamalari", logs: "Log (tizim jurnali)" },
+  partsShort: { db: "Baza", files: "fayllar", settings: "sozlamalar", logs: "jurnal" },
+  quick: { title: "Tezkor amallar", now: "Hozir zaxira nusxa olish", restore: "Ma’lumotlarni tiklash", cloud: "Zaxirani tashqi joyga yuklash", download: "Zaxirani kompyuterga yuklab olish", creating: "Zaxira olinmoqda...", created: "Zaxira nusxa yaratildi ({{size}})", cloudOff: "Bulutli saqlash ulanmagan. Uni “Integratsiyalar” bo‘limida sozlang." },
+  settings: { title: "Avtomatik zaxira sozlamalari", frequency: "Zaxiralash chastotasi", time: "Boshlanish vaqti", retention: "Saqlash muddati", parts: "Zaxiralash tarkibi", save: "Sozlamalarni saqlash" },
+  history: { title: "Zaxira nusxalar tarixi", at: "Sana va vaqt", size: "Hajm", type: "Turi", status: "Holat", actions: "Amallar", auto: "Avtomatik", manual: "Qo‘lda", download: "Yuklab olish", restore: "Tiklash", delete: "O‘chirish", empty: "Zaxira nusxalar yo‘q" },
+  restore: { title: "Ma’lumotlarni tiklash", confirm: "{{date}} holatidagi zaxiradan tiklansinmi? Joriy ma’lumotlar zaxiradagilar bilan almashtiriladi. Tiklashdan oldin joriy holatning zaxirasi olinadi.", done: "Ma’lumotlar tiklandi. Sahifa yangilanadi.", failed: "Tiklab bo‘lmadi: fayl noto‘g‘ri yoki buzilgan", upload: "Kompyuterdan zaxira faylini tanlash (.json.gz)", pick: "Yoki tarixdan zaxira nusxani tanlang:", note: "Tiklashdan keyin tizimga qayta kirish talab qilinishi mumkin." },
+  deleteConfirm: "{{date}} dagi zaxira nusxa o‘chirilsinmi?", deleted: "Zaxira nusxa o‘chirildi",
+  storage: { title: "Saqlash joylari (Storage)", cloud: "Bulutli saqlash (Cloud)", cloudHint: "Tashqi zaxira joyi (tavsiya etiladi)", local: "Mahalliy server (Local)", localHint: "Ichki zaxira (server diski)", on: "Faol", off: "Ulanmagan", used: "{{used}} / {{total}} ({{pct}}%)", configure: "Sozlash" },
+  contents: { title: "Ma’lumotlar tarkibi", hint: "(zaxirada nimalar bor?)", dishes: "Taomlar va menyu", orders: "Buyurtmalar", customers: "Mijozlar", staff: "Xodimlar", products: "Ombor", settings: "Sozlamalar", logs: "Tizim jurnali", general: "umumiy" },
+  dur: "{{m}} daqiqa {{s}} soniya", durS: "{{s}} soniya",
+};

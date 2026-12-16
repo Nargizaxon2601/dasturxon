@@ -244,3 +244,33 @@ export const logsApi = {
     URL.revokeObjectURL(url);
   },
 };
+
+// ===== Zaxira nusxa =====
+export type BackupPart = "db" | "files" | "settings" | "logs";
+export interface BackupItem { id: number; type: "auto" | "manual"; status: "ok" | "failed" | "running"; size: number; file: string | null; storage: string; parts: BackupPart[]; startedAt: string; finishedAt: string | null; error: string | null; user: string | null }
+export interface BackupConfig { enabled: boolean; frequency: "hourly" | "daily" | "weekly" | "monthly"; time: string; retentionDays: number; parts: BackupPart[]; cloud: boolean }
+export interface BackupData {
+  stats: { last: { id: number; created_at: string; size: number } | null; auto: boolean; frequency: string; count: number; totalSize: number };
+  items: BackupItem[]; config: BackupConfig; disk: { total: number; free: number } | null;
+  contents: Record<"dishes" | "orders" | "customers" | "staff" | "products" | "logs", number | null>;
+}
+async function downloadFile(url: string) {
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${getToken()}` } });
+  if (!res.ok) throw new ApiError(res.status, "DOWNLOAD_FAILED");
+  const href = URL.createObjectURL(await res.blob());
+  const name = res.headers.get("Content-Disposition")?.match(/filename="?([^";]+)"?/)?.[1] ?? "backup.json.gz";
+  Object.assign(document.createElement("a"), { href, download: name }).click();
+  URL.revokeObjectURL(href);
+}
+export const backupApi = {
+  get: () => request<BackupData>("/admin/backup"),
+  create: () => request<{ ok: true; size: number }>("/admin/backup", { method: "POST" }),
+  saveConfig: (c: BackupConfig) => request<{ ok: true }>("/admin/backup/config", { method: "PUT", body: JSON.stringify(c) }),
+  restore: (id: number) => request<{ ok: true }>(`/admin/backup/${id}/restore`, { method: "POST" }),
+  remove: (id: number) => request<{ ok: true }>(`/admin/backup/${id}`, { method: "DELETE" }),
+  download: (id: number) => downloadFile(`/api/admin/backup/${id}/download`),
+  async restoreUpload(file: File) {
+    const res = await fetch("/api/admin/backup/restore-upload", { method: "POST", headers: { Authorization: `Bearer ${getToken()}`, "Content-Type": "application/octet-stream" }, body: file });
+    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).error ?? "RESTORE_FAILED");
+  },
+};

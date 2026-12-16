@@ -9,6 +9,7 @@ import { usersRouter } from "./users.js";
 import { rolesRouter } from "./roles.js";
 import { publicSettingsRouter, settingsRouter } from "./settings.js";
 import { logsRouter } from "./logs.js";
+import { backupRouter, startBackupScheduler } from "./backup.js";
 import { securityRouter } from "./security.js";
 
 const app = express();
@@ -25,9 +26,11 @@ app.use("/api/admin/settings", settingsRouter);
 app.use("/api/settings", publicSettingsRouter);
 app.use("/api/admin/security", securityRouter);
 app.use("/api/admin/logs", logsRouter);
+app.use("/api/admin/backup", backupRouter);
 app.use("/api/admin", adminRouter);
 
 migrate().then(() => {
+  startBackupScheduler();
   app.listen(config.port, () => {
     console.log(`Dasturxon API: http://localhost:${config.port}`);
   });
