@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { db } from "./db.js";
 import { addDays, dateTimeStr, dayStr, parseDay } from "./time.js";
 import { FLAGS, SYSTEM_ROLES } from "./rbac.js";
+import { seedSecurityAndActivity } from "./seedActivity.js";
 
 /** Takrorlanadigan "tasodifiy" sonlar: har safar bir xil demo ma'lumot chiqadi. */
 function rng(seed: number) {
@@ -143,13 +144,7 @@ async function seedBase() {
     { key: "support_phone", value: "+998 71 200 00 00" },
   ]);
 
-  await db("activity_log").insert([
-    { user_id: 1, type: "login", params: JSON.stringify({ name: "Akmal Aliyev", role: "admin" }), created_at: at(10, 5) },
-    { user_id: 1, type: "promo_created", params: JSON.stringify({ title: "Hafta taomi -10%" }), created_at: at(12, 28) },
-    { user_id: 1, type: "password_changed", params: JSON.stringify({ role: "manager", name: "O. Hasanov" }), created_at: at(13, 41) },
-    { user_id: 2, type: "menu_updated", params: JSON.stringify({ branch: "Lazzat restorani" }), created_at: at(14, 57) },
-    { user_id: 1, type: "user_created", params: JSON.stringify({ role: "waiter", name: "Zarina" }), created_at: at(15, 24) },
-  ]);
+  await seedSecurityAndActivity();
 
   await db("notifications").insert([
     { user_id: 1, type: "low_stock", params: JSON.stringify({ product: "Mol go‘shti", branch: "Lazzat restorani" }), created_at: at(11, 10) },

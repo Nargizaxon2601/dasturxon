@@ -2,8 +2,10 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "./db.js";
+import { audit } from "./audit.js";
 import { requireAuth } from "./auth.js";
 import { can } from "./rbac.js";
+import { checkPassword, setPassword } from "./securitySettings.js";
 import { addDays, dateTimeStr, dayStr } from "./time.js";
 
 export const usersRouter = Router();
@@ -12,9 +14,6 @@ usersRouter.use(requireAuth);
 const num = (v: unknown) => Number(v ?? 0);
 const staffQ = () => db("users").whereNot("users.role", "customer");
 
-async function log(userId: number, type: string, params: object) {
-  await db("activity_log").insert({ user_id: userId, type, params: JSON.stringify(params), created_at: dateTimeStr(new Date()) });
-}
 
 const toItem = (u: any) => ({
   id: u.id, username: u.username, fullName: u.full_name, phone: u.phone, email: u.email, role: u.role,
@@ -99,7 +98,7 @@ const schema = z.object({
   hiredAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable().or(z.literal("")),
   workStart: z.string().regex(/^\d{2}:\d{2}$/).optional().nullable().or(z.literal("")),
   workEnd: z.string().regex(/^\d{2}:\d{2}$/).optional().nullable().or(z.literal("")),
-  password: z.string().min(6).max(100).optional().or(z.literal("")),
+  password: z.string().min(1).max(100).optional().or(z.literal("")),
 });
 
 async function validateRefs(role: string | undefined, branchId: number | null | undefined) {
@@ -118,13 +117,16 @@ usersRouter.post("/", can("staff", "create"), async (req, res) => {
   const bad = await validateRefs(d.role, d.branchId);
   if (bad) return res.status(400).json({ error: bad });
   if (await db("users").whereRaw("lower(username) = ?", [d.username.toLowerCase()]).first()) return res.status(409).json({ error: "USERNAME_TAKEN" });
+  const pwErr = await checkPassword(d.password!);
+  if (pwErr) return res.status(400).json({ error: pwErr });
   const [row] = await db("users").insert({
     full_name: d.fullName, username: d.username.toLowerCase(), phone: d.phone || null, email: d.email || null,
     role: d.role, branch_id: d.branchId ?? null, status: d.status ?? "active", hired_at: d.hiredAt || null,
-    work_start: d.workStart || null, work_end: d.workEnd || null, password_hash: await bcrypt.hash(d.password!, 10),
+    work_start: d.workStart || null, work_end: d.workEnd || null, password_hash: "-",
   }).returning("id");
   const id = typeof row === "object" ? row.id : row;
-  await log(res.locals.user.id, "user_created", { role: d.role, name: d.fullName });
+  await setPassword(id, d.password!);
+  await audit(req, res.locals.user.id, "user_created", { role: d.role, name: d.fullName });
   res.status(201).json({ id });
 });
 
@@ -144,6 +146,10 @@ usersRouter.put("/:id", can("staff", "edit"), async (req, res) => {
   if (d.username && (await db("users").whereRaw("lower(username) = ?", [d.username.toLowerCase()]).whereNot({ id }).first())) {
     return res.status(409).json({ error: "USERNAME_TAKEN" });
   }
+  if (d.password) {
+    const pwErr = await checkPassword(d.password, id);
+    if (pwErr) return res.status(400).json({ error: pwErr });
+  }
   const patch: Record<string, unknown> = {};
   if (d.fullName !== undefined) patch.full_name = d.fullName;
   if (d.username !== undefined) patch.username = d.username.toLowerCase();
@@ -151,14 +157,20 @@ usersRouter.put("/:id", can("staff", "edit"), async (req, res) => {
   if (d.email !== undefined) patch.email = d.email || null;
   if (d.role !== undefined) patch.role = d.role;
   if (d.branchId !== undefined) patch.branch_id = d.branchId;
-  if (d.status !== undefined) patch.status = d.status;
+  if (d.status !== undefined) {
+    patch.status = d.status;
+    if (d.status === "active") Object.assign(patch, { failed_attempts: 0, lock_reason: null, locked_at: null });
+    if (d.status === "blocked" && u.status !== "blocked") Object.assign(patch, { lock_reason: "admin", locked_at: dateTimeStr(new Date()) });
+  }
   if (d.hiredAt !== undefined) patch.hired_at = d.hiredAt || null;
   if (d.workStart !== undefined) patch.work_start = d.workStart || null;
   if (d.workEnd !== undefined) patch.work_end = d.workEnd || null;
-  if (d.password) patch.password_hash = await bcrypt.hash(d.password, 10);
   if (Object.keys(patch).length) await db("users").where({ id }).update(patch);
-  if (d.password) await log(res.locals.user.id, "password_changed", { role: u.role, name: u.full_name });
-  else await log(res.locals.user.id, "user_updated", { role: d.role ?? u.role, name: d.fullName ?? u.full_name });
+  if (d.password) await setPassword(id, d.password);
+  // Bloklangan yoki faolsiz xodimning seanslari darhol yakunlanadi
+  if (d.status && d.status !== "active") await db("sessions").where({ user_id: id }).whereNull("revoked_at").update({ revoked_at: dateTimeStr(new Date()), revoke_reason: "blocked" });
+  if (d.password) await audit(req, res.locals.user.id, "password_changed", { role: u.role, name: u.full_name });
+  else await audit(req, res.locals.user.id, "user_updated", { role: d.role ?? u.role, name: d.fullName ?? u.full_name });
   res.json({ ok: true });
 });
 
@@ -170,6 +182,6 @@ usersRouter.delete("/:id", can("staff", "delete"), async (req, res) => {
   await db("orders").where({ staff_id: id }).update({ staff_id: null });
   await db("activity_log").where({ user_id: id }).update({ user_id: null });
   await db("users").where({ id }).delete();
-  await log(res.locals.user.id, "user_deleted", { role: u.role, name: u.full_name });
+  await audit(req, res.locals.user.id, "user_deleted", { role: u.role, name: u.full_name });
   res.json({ ok: true });
 });

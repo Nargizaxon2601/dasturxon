@@ -40,7 +40,7 @@ export default function LoginPage() {
 
   const [form, setForm] = useState({ login: "", password: "", remember: true });
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => (new URLSearchParams(location.search).has("expired") ? "expired" : null));
   const [info, setInfo] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -57,7 +57,8 @@ export default function LoginPage() {
       await login(form.login.trim(), form.password, form.remember);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 401 ? "invalid" : "network");
+      const map: Record<string, string> = { INVALID_CREDENTIALS: "invalid", ACCOUNT_BLOCKED: "blocked", ACCOUNT_INACTIVE: "inactive", IP_NOT_ALLOWED: "ip" };
+      setError(err instanceof ApiError ? map[err.code] ?? (err.status === 401 ? "invalid" : "network") : "network");
     } finally {
       setSubmitting(false);
     }

@@ -4,7 +4,7 @@ import { db, UserRow } from "./db.js";
 /** Ruxsatlar matritsasi: modul × amal */
 export const MODULES = [
   "dashboard", "branches", "orders", "tables", "catalog", "stock", "staff", "crm",
-  "statistics", "reports", "integrations", "roles", "settings",
+  "statistics", "reports", "integrations", "roles", "settings", "security", "logs", "backup", "license",
 ] as const;
 export const ACTIONS = ["view", "create", "edit", "delete", "configure"] as const;
 export type Module = (typeof MODULES)[number];

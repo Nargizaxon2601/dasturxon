@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { db } from "./db.js";
+import { audit } from "./audit.js";
 import { requireAuth } from "./auth.js";
 import { ACTIONS, can, FLAGS, MODULES, needFlag, SYSTEM_ROLES } from "./rbac.js";
 import { dateTimeStr } from "./time.js";
@@ -12,9 +13,6 @@ const num = (v: unknown) => Number(v ?? 0);
 const bool = (v: unknown) => v === true || v === 1 || v === "1";
 const now = () => dateTimeStr(new Date());
 
-async function log(userId: number, type: string, params: object) {
-  await db("activity_log").insert({ user_id: userId, type, params: JSON.stringify(params), created_at: now() });
-}
 
 async function loadRoles() {
   const roles = await db("roles").orderBy("id");
@@ -95,7 +93,7 @@ rolesRouter.post("/", can("roles", "create"), needFlag("manage_roles"), async (r
     const perms = await db("role_permissions").where({ role_id: src.id });
     if (perms.length) await db("role_permissions").insert(perms.map((x: any) => ({ role_id: id, module: x.module, action: x.action })));
   }
-  await log(res.locals.user.id, "role_created", { code, name });
+  await audit(req, res.locals.user.id, "role_created", { code, name });
   res.status(201).json({ id });
 });
 
@@ -132,7 +130,7 @@ rolesRouter.put("/:id", can("roles", "edit"), needFlag("manage_roles"), async (r
       if (rows.length) await trx("role_permissions").insert(rows);
     }
   });
-  await log(res.locals.user.id, "role_updated", { code: role.code, name: d.name ?? role.name });
+  await audit(req, res.locals.user.id, "role_updated", { code: role.code, name: d.name ?? role.name });
   res.json({ ok: true });
 });
 
@@ -151,7 +149,7 @@ rolesRouter.post("/:id/reset", can("roles", "edit"), needFlag("manage_roles"), a
       ...Object.fromEntries(FLAGS.map((f) => [f, def ? def.flags.includes(f) : false])), updated_at: now(),
     });
   });
-  await log(res.locals.user.id, "role_reset", { code: role.code, name: role.name });
+  await audit(req, res.locals.user.id, "role_reset", { code: role.code, name: role.name });
   res.json({ ok: true });
 });
 
@@ -162,6 +160,6 @@ rolesRouter.delete("/:id", can("roles", "delete"), needFlag("manage_roles"), asy
   if (bool(role.is_system)) return res.status(400).json({ error: "SYSTEM_ROLE" });
   if (await db("users").where({ role: role.code }).first()) return res.status(409).json({ error: "HAS_USERS" });
   await db("roles").where({ id }).delete();
-  await log(res.locals.user.id, "role_deleted", { code: role.code, name: role.name });
+  await audit(req, res.locals.user.id, "role_deleted", { code: role.code, name: role.name });
   res.json({ ok: true });
 });

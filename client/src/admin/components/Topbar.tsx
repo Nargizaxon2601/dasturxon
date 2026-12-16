@@ -36,7 +36,7 @@ const LANGS = [
   { code: "en", label: "EN", Flag: FlagGB },
 ];
 
-export function Topbar({ title, subtitle, back }: { title: ReactNode; subtitle: ReactNode; back?: boolean }) {
+export function Topbar({ title, subtitle, back, icon }: { title: ReactNode; subtitle: ReactNode; back?: boolean; icon?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const { branch, setBranch, data, reload } = useAdmin();
@@ -61,6 +61,7 @@ export function Topbar({ title, subtitle, back }: { title: ReactNode; subtitle: 
           <ChevronLeft className="h-7 w-7" />
         </button>
       )}
+      {icon && <span className="flex h-12 w-12 shrink-0 items-center justify-center text-slate-800 [&>svg]:h-10 [&>svg]:w-10">{icon}</span>}
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-[26px] font-bold tracking-tight">{title}</h1>
         <p className="truncate text-[16px] text-slate-700">{subtitle}</p>

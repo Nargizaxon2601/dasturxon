@@ -410,7 +410,7 @@ function UserForm({ user, roles, branches, onClose, onSaved }: {
       else { const r = await usersApi.create(body); onSaved(r.id); }
     } catch (err) {
       const code = err instanceof ApiError ? err.code : "";
-      setError(code === "USERNAME_TAKEN" ? t("admin.usersPage.form.usernameTaken") : code === "SELF_LOCK" ? t("admin.usersPage.selfLock") : code === "FORBIDDEN" ? t("admin.usersPage.forbidden") : t("admin.usersPage.form.invalid"));
+      setError(code.startsWith("PASSWORD_") ? t(`admin.passwordErrors.${code}`) : code === "USERNAME_TAKEN" ? t("admin.usersPage.form.usernameTaken") : code === "SELF_LOCK" ? t("admin.usersPage.selfLock") : code === "FORBIDDEN" ? t("admin.usersPage.forbidden") : t("admin.usersPage.form.invalid"));
     } finally {
       setSaving(false);
     }

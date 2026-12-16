@@ -3,6 +3,7 @@ import { z } from "zod";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { db } from "./db.js";
+import { audit } from "./audit.js";
 import { requireAuth } from "./auth.js";
 import { can } from "./rbac.js";
 import { dateTimeStr, dayStr } from "./time.js";
@@ -34,9 +35,6 @@ async function saveImage(dataUrl: string) {
   return `/uploads/branches/${name}`;
 }
 
-async function log(userId: number, type: string, params: object) {
-  await db("activity_log").insert({ user_id: userId, type, params: JSON.stringify(params), created_at: dateTimeStr(new Date()) });
-}
 
 const bool = (v: unknown) => v === true || v === 1 || v === "1";
 
@@ -86,7 +84,7 @@ branchesRouter.post("/", can("branches", "create"), async (req, res) => {
   const image = imageData ? await saveImage(imageData) : null;
   const [row] = await db("branches").insert({ ...data, image }).returning("id");
   const id = typeof row === "object" ? row.id : row;
-  await log(res.locals.user.id, "branch_created", { branch: data.name });
+  await audit(req, res.locals.user.id, "branch_created", { branch: data.name });
   res.status(201).json({ id });
 });
 
@@ -103,7 +101,7 @@ branchesRouter.put("/:id", can("branches", "edit"), async (req, res) => {
   const patch: Record<string, unknown> = { ...data };
   if (imageData) patch.image = await saveImage(imageData);
   if (Object.keys(patch).length) await db("branches").where({ id }).update(patch);
-  await log(res.locals.user.id, "branch_updated", { branch: data.name ?? existing.name });
+  await audit(req, res.locals.user.id, "branch_updated", { branch: data.name ?? existing.name });
   res.json({ ok: true });
 });
 
@@ -116,6 +114,6 @@ branchesRouter.delete("/:id", can("branches", "delete"), async (req, res) => {
   if (used) return res.status(409).json({ error: "HAS_ORDERS" });
   await db("users").where({ branch_id: id }).update({ branch_id: null });
   await db("branches").where({ id }).delete();
-  await log(res.locals.user.id, "branch_deleted", { branch: existing.name });
+  await audit(req, res.locals.user.id, "branch_deleted", { branch: existing.name });
   res.json({ ok: true });
 });

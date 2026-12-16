@@ -30,6 +30,10 @@ export default {
       required: "Enter your login and password.",
       invalid: "Incorrect login or password.",
       network: "Cannot reach the server. Please try again later.",
+      blocked: "Your account is blocked. Contact the administrator.",
+      inactive: "Your account is inactive. Contact the administrator.",
+      ip: "Sign-in from this IP address is not allowed.",
+      expired: "Your session has ended. Please sign in again.",
     },
   },
   roles: {

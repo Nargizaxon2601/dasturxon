@@ -30,6 +30,10 @@ export default {
       required: "Login va parolni kiriting.",
       invalid: "Login yoki parol noto‘g‘ri.",
       network: "Server bilan aloqa yo‘q. Keyinroq urinib ko‘ring.",
+      blocked: "Hisobingiz bloklangan. Administratorga murojaat qiling.",
+      inactive: "Hisobingiz faol emas. Administratorga murojaat qiling.",
+      ip: "Bu IP manzildan kirishga ruxsat yo‘q.",
+      expired: "Seans tugadi. Qaytadan kiring.",
     },
   },
   roles: {

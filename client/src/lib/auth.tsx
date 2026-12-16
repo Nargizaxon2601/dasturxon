@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(r.user);
     },
     logout() {
-      clearToken();
+      api.logout().catch(() => undefined).finally(() => clearToken());
       setUser(null);
     },
   };

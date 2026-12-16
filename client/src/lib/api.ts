@@ -19,7 +19,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
   const res = await fetch(`/api${path}`, {
     ...init,
@@ -30,6 +30,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && token && !path.startsWith("/auth/login")) {
+    // Seans tugagan (vaqt, admin yakunlagan yoki hisob bloklangan) -> kirish sahifasiga
+    clearToken();
+    if (!location.pathname.startsWith("/login")) location.href = "/login?expired=1";
+  }
   if (!res.ok) throw new ApiError(res.status, data.error ?? "UNKNOWN");
   return data as T;
 }
@@ -54,6 +59,7 @@ export const api = {
       body: JSON.stringify({ login, password, remember }),
     }),
   me: () => request<{ user: User }>("/auth/me"),
+  logout: () => request<{ ok: true }>("/auth/logout", { method: "POST" }),
 };
 
 // ===== Administrator API =====
@@ -161,4 +167,28 @@ export const rolesApi = {
     request<{ ok: true }>(`/admin/roles/${id}`, { method: "PUT", body: JSON.stringify(b) }),
   reset: (id: number) => request<{ ok: true }>(`/admin/roles/${id}/reset`, { method: "POST" }),
   remove: (id: number) => request<{ ok: true }>(`/admin/roles/${id}`, { method: "DELETE" }),
+};
+
+// ===== Xavfsizlik =====
+export interface SecuritySettings {
+  minLength: number; complexity: boolean; expiryDays: number; historyCount: number;
+  recovery: { email: boolean; sms: boolean; qr: boolean };
+  twoFactor: boolean; monitoring: boolean; blockSuspicious: boolean; maxAttempts: number;
+  ipRestriction: boolean; allowedIps: string[]; autoLogoutMinutes: number;
+}
+export interface SecurityData {
+  stats: { status: "ok" | "warning"; activeSessions: number; todayLogins: number; blocked: number; lastBackupAt: string | null };
+  settings: SecuritySettings;
+  sessions: { id: string; user: string; ip: string | null; device: string | null; createdAt: string; lastSeenAt: string; active: boolean; current: boolean }[];
+  logins: { id: number; user: string; ip: string | null; at: string; ok: boolean }[];
+  blocked: { id: number; name: string; reason: string; at: string | null }[];
+  tips: { key: string; ok: boolean }[];
+  checkedAt: string;
+}
+export const securityApi = {
+  get: () => request<SecurityData>("/admin/security"),
+  save: (s: Partial<SecuritySettings>) => request<{ settings: SecuritySettings }>("/admin/security", { method: "PUT", body: JSON.stringify(s) }),
+  revoke: (id: string) => request<{ ok: true }>(`/admin/security/sessions/${id}`, { method: "DELETE" }),
+  revokeAll: () => request<{ ok: true; count: number }>("/admin/security/sessions/revoke-all", { method: "POST" }),
+  unblock: (userId: number) => request<{ ok: true }>(`/admin/security/unblock/${userId}`, { method: "POST" }),
 };

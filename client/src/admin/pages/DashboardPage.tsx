@@ -8,6 +8,7 @@ import {
 import { fmtDayShort, fmtMoney, fmtMonth, fmtDateTime, fmtTime } from "../../lib/format";
 import { useAdmin } from "../AdminContext";
 import { Topbar } from "../components/Topbar";
+import { activityText } from "../../lib/activity";
 import { StatCards } from "../components/StatCards";
 import { Card, CardTitle, IconTile } from "../components/Card";
 import { LineChart } from "../components/LineChart";
@@ -177,7 +178,7 @@ export default function DashboardPage() {
               return (
                 <li key={a.id} className="flex items-center gap-3 py-2.5 text-[14.5px]">
                   <Icon className="h-5 w-5 shrink-0 text-brand-600" />
-                  <span className="flex-1 truncate">{t(`admin.activity.${a.type}`, params)}</span>
+                  <span className="flex-1 truncate">{activityText(t, a.type, params)}</span>
                   <span className="text-slate-600">{fmtTime(a.at)}</span>
                 </li>
               );

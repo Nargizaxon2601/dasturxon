@@ -6,6 +6,19 @@ import en from "./en";
 import adminUz from "./admin.uz";
 import adminRu from "./admin.ru";
 import adminEn from "./admin.en";
+import admin2Uz from "./admin2.uz";
+import admin2Ru from "./admin2.ru";
+import admin2En from "./admin2.en";
+
+type Tree = { [k: string]: unknown };
+/** Ichma-ich obyektlarni birlashtirish (keyingi bo'lim tarjimalari asosiysini to'ldiradi) */
+function merge(a: Tree, b: Tree): Tree {
+  const out: Tree = { ...a };
+  for (const [k, v] of Object.entries(b)) {
+    out[k] = v && typeof v === "object" && !Array.isArray(v) && typeof out[k] === "object" ? merge(out[k] as Tree, v as Tree) : v;
+  }
+  return out;
+}
 
 export const LANGS = ["uz", "ru", "en"] as const;
 export type Lang = (typeof LANGS)[number];
@@ -14,9 +27,9 @@ const saved = localStorage.getItem("lang") as Lang | null;
 
 i18n.use(initReactI18next).init({
   resources: {
-    uz: { translation: { ...uz, admin: adminUz } },
-    ru: { translation: { ...ru, admin: adminRu } },
-    en: { translation: { ...en, admin: adminEn } },
+    uz: { translation: { ...uz, admin: merge(adminUz, admin2Uz) } },
+    ru: { translation: { ...ru, admin: merge(adminRu, admin2Ru) } },
+    en: { translation: { ...en, admin: merge(adminEn, admin2En) } },
   },
   lng: saved && LANGS.includes(saved) ? saved : "uz",
   fallbackLng: "uz",

@@ -7,6 +7,8 @@ import { adminRouter } from "./admin.js";
 import { branchesRouter } from "./branches.js";
 import { usersRouter } from "./users.js";
 import { rolesRouter } from "./roles.js";
+import { publicSettingsRouter, settingsRouter } from "./settings.js";
+import { securityRouter } from "./security.js";
 
 const app = express();
 app.use(cors({ origin: config.clientOrigin }));
@@ -18,6 +20,9 @@ app.use("/api/auth", authRouter);
 app.use("/api/admin/branches", branchesRouter);
 app.use("/api/admin/users", usersRouter);
 app.use("/api/admin/roles", rolesRouter);
+app.use("/api/admin/settings", settingsRouter);
+app.use("/api/settings", publicSettingsRouter);
+app.use("/api/admin/security", securityRouter);
 app.use("/api/admin", adminRouter);
 
 migrate().then(() => {

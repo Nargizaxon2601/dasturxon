@@ -68,6 +68,11 @@ export async function migrate() {
       t.string("work_start", 5);
       t.string("work_end", 5);
       t.float("rating");
+      t.integer("failed_attempts").notNullable().defaultTo(0);
+      t.string("lock_reason", 40);
+      t.string("locked_at", 19);
+      t.string("last_login_at", 19);
+      t.string("password_changed_at", 19);
       t.timestamp("created_at").notNullable().defaultTo(db.fn.now());
     });
   }
@@ -93,8 +98,40 @@ export async function migrate() {
       t.integer("user_id").references("users.id").onDelete("SET NULL");
       t.string("type", 40).notNullable();
       t.text("params").notNullable().defaultTo("{}"); // JSON
+      t.string("module", 30).notNullable().defaultTo("system");
+      t.string("action", 20).notNullable().defaultTo("other");
+      t.enu("level", ["info", "warning", "critical"]).notNullable().defaultTo("info");
+      t.string("ip", 60);
+      t.string("device", 60);
+      t.text("details"); // JSON: o'zgarishdan oldin/keyin
       t.string("created_at", 19).notNullable();
       t.index(["created_at"]);
+      t.index(["module"]);
+    });
+  }
+
+  if (!(await db.schema.hasTable("sessions"))) {
+    await db.schema.createTable("sessions", (t) => {
+      t.string("id", 36).primary();
+      t.integer("user_id").notNullable().references("users.id").onDelete("CASCADE");
+      t.string("ip", 60);
+      t.string("device", 60);
+      t.boolean("remember").notNullable().defaultTo(false);
+      t.string("created_at", 19).notNullable();
+      t.string("last_seen_at", 19).notNullable();
+      t.string("expires_at", 19).notNullable();
+      t.string("revoked_at", 19);
+      t.string("revoke_reason", 20);
+      t.index(["user_id"]);
+    });
+  }
+
+  if (!(await db.schema.hasTable("password_history"))) {
+    await db.schema.createTable("password_history", (t) => {
+      t.increments("id").primary();
+      t.integer("user_id").notNullable().references("users.id").onDelete("CASCADE");
+      t.string("hash", 100).notNullable();
+      t.string("created_at", 19).notNullable();
     });
   }
 

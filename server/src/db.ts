@@ -39,5 +39,10 @@ export interface UserRow {
   work_start: string | null;
   work_end: string | null;
   rating: number | null;
+  failed_attempts: number | null;
+  lock_reason: string | null;
+  locked_at: string | null;
+  last_login_at: string | null;
+  password_changed_at: string | null;
   created_at: string;
 }
