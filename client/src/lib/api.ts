@@ -55,3 +55,65 @@ export const api = {
     }),
   me: () => request<{ user: User }>("/auth/me"),
 };
+
+// ===== Administrator API =====
+export interface Branch {
+  id: number;
+  name: string;
+  city: string;
+  district: string | null;
+  address: string;
+  phone: string | null;
+  lat: number | null;
+  lng: number | null;
+  image: string | null;
+  isMain: boolean;
+  isActive: boolean;
+  staff: number;
+  revenueToday: number;
+}
+
+export interface Dashboard {
+  branches: { id: number; name: string; city: string }[];
+  stats: {
+    branches: number;
+    staff: number;
+    ordersToday: { value: number; change: number };
+    revenueToday: { value: number; change: number };
+    revenueMonth: { value: number; change: number };
+  };
+  revenue: Record<"daily" | "weekly" | "monthly" | "yearly", { key: string; value: number }[]>;
+  statusToday: { key: string; count: number }[];
+  branchRevenue: { id: number; name: string; value: number; share: number }[];
+  activity: { id: number; type: string; params: Record<string, string>; at: string }[];
+  system: { server: boolean; database: boolean; lastBackupAt: string | null; integrations: number };
+  modules: { key: string; enabled: boolean }[];
+  support: { phone: string };
+  version: string;
+  unreadNotifications: number;
+}
+
+export interface Notification {
+  id: number;
+  type: string;
+  params: Record<string, string>;
+  read: boolean;
+  at: string;
+}
+
+export type BranchInput = {
+  name: string; city: string; district?: string | null; address: string; phone?: string | null;
+  lat?: number | null; lng?: number | null; is_main?: boolean; is_active?: boolean; imageData?: string | null;
+};
+
+export const adminApi = {
+  dashboard: (branch: string) => request<Dashboard>(`/admin/dashboard?branch=${branch}`),
+  notifications: () => request<{ items: Notification[] }>("/admin/notifications"),
+  readNotifications: () => request<{ ok: true }>("/admin/notifications/read", { method: "POST" }),
+  branches: (q = "", status = "all") =>
+    request<{ items: Branch[] }>(`/admin/branches?q=${encodeURIComponent(q)}&status=${status}`),
+  createBranch: (b: BranchInput) => request<{ id: number }>("/admin/branches", { method: "POST", body: JSON.stringify(b) }),
+  updateBranch: (id: number, b: Partial<BranchInput>) =>
+    request<{ ok: true }>(`/admin/branches/${id}`, { method: "PUT", body: JSON.stringify(b) }),
+  deleteBranch: (id: number) => request<{ ok: true }>(`/admin/branches/${id}`, { method: "DELETE" }),
+};

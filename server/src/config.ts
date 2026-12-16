@@ -1,5 +1,8 @@
 import "dotenv/config";
 
+// Sana va vaqt hisoblari restoran joylashgan vaqt mintaqasida olib boriladi
+process.env.TZ ||= "Asia/Tashkent";
+
 export const config = {
   port: Number(process.env.PORT ?? 4000),
   jwtSecret: process.env.JWT_SECRET ?? "dasturxon-dev-secret-change-me",

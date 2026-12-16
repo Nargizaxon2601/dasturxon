@@ -2,14 +2,24 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./lib/auth";
 import LoginPage from "./pages/LoginPage";
 import HomePage from "./pages/HomePage";
+import AdminLayout from "./admin/AdminLayout";
+import DashboardPage from "./admin/pages/DashboardPage";
+import BranchesPage from "./admin/pages/BranchesPage";
+import PlaceholderPage from "./admin/pages/PlaceholderPage";
 
 export default function App() {
   const { user, loading } = useAuth();
   if (loading) return null;
+  const home = user?.role === "admin" ? "/admin" : "/";
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
-      <Route path="/" element={user ? <HomePage /> : <Navigate to="/login" replace />} />
+      <Route path="/login" element={user ? <Navigate to={home} replace /> : <LoginPage />} />
+      <Route path="/admin" element={user?.role === "admin" ? <AdminLayout /> : <Navigate to={user ? "/" : "/login"} replace />}>
+        <Route index element={<DashboardPage />} />
+        <Route path="branches" element={<BranchesPage />} />
+        <Route path="*" element={<PlaceholderPage />} />
+      </Route>
+      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : <HomePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
