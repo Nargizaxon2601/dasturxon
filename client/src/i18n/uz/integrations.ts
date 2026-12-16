@@ -1,0 +1,22 @@
+export default {
+  title: "Integratsiyalar",
+  subtitle: "Tashqi xizmatlar va onlayn servislarni DASTURXON tizimiga ulash va sozlash.",
+  stats: { connected: "Ulangan servislar", available: "Mavjud integratsiyalar", active: "Faol integratsiyalar", lastAt: "So‘nggi ulanish", payments: "To‘lov integratsiyasi", messaging: "Xabar (SMS/Telegram)", on: "Faol", off: "O‘chiq" },
+  tabs: { all: "Barcha integratsiyalar", payments: "To‘lovlar", maps: "Xarita va yetkazib berish", messaging: "Aloqa va xabarlar", analytics: "Analitika", other: "Boshqa servislar" },
+  desc: {
+    google_maps: "Manzilni ko‘rsatish, xaritada joylashuv va marshrut.", yandex_maps: "Alternativ xarita xizmati va navigatsiya.",
+    click: "Onlayn to‘lovlarni qabul qilish (Click).", payme: "Onlayn to‘lovlarni qabul qilish (Payme).", uzum: "Uzum ilovasi orqali to‘lovlarni qabul qilish.",
+    telegram: "Buyurtma, bildirishnoma va mijozlar bilan aloqa.", sms: "Buyurtma holati, tasdiq va marketing xabarlarini yuborish.",
+    courier: "Yandex Delivery, Uzum Tezkor va boshqa kuryer servislar bilan ulash.", onec: "Buxgalteriya hisobi va moliyaviy ma’lumotlar almashinuvi.",
+    crm: "Mijozlar bazasi va sodiqlik dasturi (bonus, chegirma) integratsiyasi.", google_analytics: "Sayt va ilova tashriflari statistikasi.", cloud_storage: "Zaxira nusxalarni tashqi bulutli omborga saqlash.",
+  },
+  connected: "Ulangan", notConnected: "Ulanmagan", demo: "Demo rejim", configure: "Sozlash",
+  status: { title: "Integratsiya holati", ok: "Tizim integratsiyalari barqaror ishlamoqda", warn: "Ba’zi integratsiyalar e’tibor talab qiladi", active: "Faol: {{n}} ta", off: "Ulanmagan: {{n}} ta", errors: "Xatolik: {{n}} ta" },
+  quick: { title: "Tez ulash", connect: "Ulash", done: "Ulangan" },
+  api: { title: "API va integratsiya ma’lumotlari", key: "API kalit (Token)", none: "Hali yaratilmagan", webhook: "Webhook (Xabar URL)", docs: "Hujjatlama (API)", newKey: "Yangi API kalit yaratish", copy: "Nusxalash", copied: "Nusxalandi",
+    newTitle: "Yangi API kalit", newText: "Kalitni hozir nusxalab oling — u boshqa ko‘rsatilmaydi. Eski kalit bekor qilindi.", confirm: "Yangi kalit yaratilsa, eski kalit bilan ishlayotgan tizimlar to‘xtaydi. Davom etasizmi?", saveWebhook: "Saqlash", badUrl: "URL https:// bilan boshlanishi kerak",
+    docsText: "Tashqi tizimlar so‘rov sarlavhasida X-API-Key yuboradi.", endpoints: "Mavjud so‘rovlar" },
+  modal: { title: "{{name}} sozlamalari", enabled: "Integratsiya yoqilgan", secretHint: "Maxfiy qiymat saqlangan. O‘zgartirish uchun yangisini kiriting.", demoNote: "Hozir demo rejimda. Ishlatish uchun haqiqiy ma’lumotlarni kiriting.", test: "Ulanishni tekshirish", testOk: "Ulanish muvaffaqiyatli", testDemo: "Demo rejim: haqiqiy kalit kiritilmagan", testFail: "Ulanib bo‘lmadi", missing: "To‘ldirilmagan maydonlar: {{f}}", saved: "Sozlamalar saqlandi" },
+  fields: { apiKey: "API kalit", serviceId: "Service ID", merchantId: "Merchant ID", secretKey: "Secret key", key: "Kalit (key)", testMode: "Test rejimi", botToken: "Bot token", chatId: "Chat ID (bildirishnomalar uchun)", provider: "Provayder", login: "Login", password: "Parol", sender: "Jo‘natuvchi nomi", url: "Server manzili (URL)", bonusPercent: "Bonus foizi (%)", birthdayDiscount: "Tug‘ilgan kun chegirmasi (%)", measurementId: "Measurement ID (G-XXXX)", endpoint: "Endpoint", bucket: "Bucket", accessKey: "Access key" },
+  options: { eskiz: "Eskiz.uz", playmobile: "Play Mobile", yandex_delivery: "Yandex Delivery", uzum_tezkor: "Uzum Tezkor" },
+};

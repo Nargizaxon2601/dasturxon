@@ -10,6 +10,7 @@ import { rolesRouter } from "./roles.js";
 import { publicSettingsRouter, settingsRouter } from "./settings.js";
 import { logsRouter } from "./logs.js";
 import { catalogRouter } from "./catalog.js";
+import { integrationsRouter, publicApiRouter } from "./integrations.js";
 import { backupRouter, startBackupScheduler } from "./backup.js";
 import { securityRouter } from "./security.js";
 
@@ -28,6 +29,8 @@ app.use("/api/settings", publicSettingsRouter);
 app.use("/api/admin/security", securityRouter);
 app.use("/api/admin/logs", logsRouter);
 app.use("/api/admin/catalog", catalogRouter);
+app.use("/api/admin/integrations", integrationsRouter);
+app.use("/api/public", publicApiRouter);
 app.use("/api/admin/backup", backupRouter);
 app.use("/api/admin", adminRouter);
 

@@ -306,3 +306,19 @@ export const catalogApi = {
     request<{ ok: true }>(`/admin/catalog/${kind}${id ? `/${id}` : ""}`, { method: id ? "PUT" : "POST", body: JSON.stringify(body) }),
   remove: (kind: "categories" | "modifiers" | "combos" | "promos", id: number) => request<{ ok: true }>(`/admin/catalog/${kind}/${id}`, { method: "DELETE" }),
 };
+
+// ===== Integratsiyalar =====
+export interface IntegrationField { key: string; type: "text" | "secret" | "number" | "bool" | "select"; options?: string[]; required?: boolean }
+export interface Integration { code: string; name: string; group: string; enabled: boolean; connected: boolean; demo: boolean; connectedAt: string | null; fields: IntegrationField[]; values: Record<string, string | number | boolean> }
+export interface IntegrationsData {
+  items: Integration[];
+  stats: { connected: number; available: number; active: number; lastAt: string | null; payments: boolean; messaging: boolean; errors: number };
+  api: { keyPrefix: string | null; createdAt: string | null; webhook: string };
+}
+export const integrationsApi = {
+  list: () => request<IntegrationsData>("/admin/integrations"),
+  save: (code: string, body: { enabled?: boolean; values?: Record<string, unknown> }) => request<{ ok: true }>(`/admin/integrations/${code}`, { method: "PUT", body: JSON.stringify(body) }),
+  test: (code: string) => request<{ ok: boolean; demo?: boolean; info?: string; error?: string; fields?: string[] }>(`/admin/integrations/${code}/test`, { method: "POST" }),
+  newKey: () => request<{ key: string }>("/admin/integrations/api-key", { method: "POST" }),
+  webhook: (url: string) => request<{ ok: true }>("/admin/integrations/webhook/url", { method: "PUT", body: JSON.stringify({ url }) }),
+};

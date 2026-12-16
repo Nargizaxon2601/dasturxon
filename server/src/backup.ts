@@ -10,6 +10,7 @@ import { requireAuth } from "./auth.js";
 import { can } from "./rbac.js";
 import { addDays, dateTimeStr, dayStr } from "./time.js";
 import { getGeneral } from "./settings.js";
+import { integrationEnabled } from "./integrations.js";
 
 const gz = promisify(gzip);
 const gunz = promisify(gunzip);
@@ -18,7 +19,7 @@ const UPLOADS = path.resolve("uploads");
 
 /** Zaxiralanadigan jadvallar (tiklashda shu tartibda yoziladi). Seanslar va zaxira tarixi zaxiralanmaydi. */
 const DATA_TABLES = ["branches", "roles", "role_permissions", "users", "password_history", "orders", "notifications", "integrations",
-  "categories", "products", "dishes", "recipes", "dish_branches", "modifiers", "dish_modifiers", "combos", "promos", "integrations_config", "licenses", "license_payments"];
+  "categories", "products", "dishes", "recipes", "dish_branches", "modifiers", "dish_modifiers", "combos", "promos", "licenses", "license_payments"];
 const PARTS = ["db", "files", "settings", "logs"] as const;
 type Part = (typeof PARTS)[number];
 
@@ -176,7 +177,7 @@ backupRouter.get("/", can("backup", "view"), async (_req, res) => {
   res.json({
     stats: { last: ok[0] ?? null, auto: g.autoBackup, frequency: g.backupFrequency, count: ok.length, totalSize: ok.reduce((a: number, b: any) => a + Number(b.size), 0) },
     items: items.map((b: any) => ({ id: b.id, type: b.type, status: b.status, size: Number(b.size), file: b.file, storage: b.storage, parts: JSON.parse(b.parts), startedAt: b.started_at, finishedAt: b.finished_at, error: b.error, user: b.full_name })),
-    config: { ...cfg, enabled: g.autoBackup, frequency: g.backupFrequency },
+    config: { ...cfg, cloud: await integrationEnabled("cloud_storage"), enabled: g.autoBackup, frequency: g.backupFrequency },
     disk,
     contents: {
       dishes: await count("dishes"), orders: await count("orders"), customers: await count("users", (q) => q.where("role", "customer")),
