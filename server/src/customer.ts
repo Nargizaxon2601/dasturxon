@@ -26,6 +26,8 @@ export async function migrateCustomer() {
   if (!(await s().hasTable("feedback"))) await s().createTable("feedback", (t) => {
     t.increments("id").primary(); t.integer("user_id").notNullable(); t.integer("order_id"); t.integer("rating").notNullable(); t.string("text", 400).notNullable(); t.string("created_at", 19).notNullable();
   });
+  // Barcha panellar bitta oqimda ishlashi uchun demo oshpaz asosiy filialda
+  await db("users").where({ username: "oshxona" }).update({ branch_id: await mainBranch() });
   const u = await db("users").where({ username: "mijoz" }).first();
   if (u && !(await db("customer_addresses").where({ user_id: u.id }).first())) {
     await db("customer_addresses").insert([{ user_id: u.id, label: "Uy", address: "Toshkent, Chilonzor, 12-mavze, 5-uy", is_default: true }, { user_id: u.id, label: "Ish", address: "Toshkent, Yunusobod, Amir Temur 108", is_default: false }]);
@@ -69,7 +71,19 @@ customerRouter.post("/favorites/:id", async (req, res) => {
   res.json({ ok: true, favorite: !ex });
 });
 
+// Telefonni SMS kod bilan tasdiqlash. SMS xizmati ulanmagan: kod javobda qaytadi (demo) — haqiqiy SMS integratsiyasida olib tashlanadi
+const otps = new Map<number, { phone: string; code: string; exp: number }>();
+const PHONE = /^\+998\d{9}$/;
+customerRouter.post("/otp", async (req, res) => {
+  const phone = String(req.body?.phone ?? "").replace(/[\s-]/g, "");
+  if (!PHONE.test(phone)) return res.status(400).json({ error: "PHONE" });
+  const code = String(1000 + Math.floor(Math.random() * 9000));
+  otps.set(res.locals.user.id, { phone, code, exp: Date.now() + 5 * 60000 });
+  res.json({ ok: true, demoCode: code });
+});
+
 const orderReq = z.object({
+  phone: z.string().optional(), code: z.string().optional(), name: z.string().trim().max(80).optional(),
   type: z.enum(["delivery", "takeaway"]), address: z.string().max(160).optional(), pay: z.enum(["cash", "card", "click", "payme"]), useBonus: z.boolean().optional(), note: z.string().max(200).optional(),
   items: z.array(z.object({ dishId: z.number().int(), qty: z.number().int().min(1).max(99) })).min(1),
 });
@@ -77,6 +91,13 @@ customerRouter.post("/orders", async (req, res) => {
   const p = orderReq.safeParse(req.body);
   if (!p.success || (p.data.type === "delivery" && !p.data.address)) return res.status(400).json({ error: "VALIDATION" });
   const me = res.locals.user.id;
+  if (!res.locals.user.phone) {
+    const o = otps.get(me);
+    const phone = String(p.data.phone ?? "").replace(/[\s-]/g, "");
+    if (!o || o.exp < Date.now() || o.phone !== phone || o.code !== p.data.code) return res.status(400).json({ error: "OTP" });
+    otps.delete(me);
+    await db("users").where({ id: me }).update({ phone: `+998 ${phone.slice(4, 6)} ${phone.slice(6, 9)} ${phone.slice(9, 11)} ${phone.slice(11)}`, ...(p.data.name ? { full_name: p.data.name } : {}) });
+  }
   const bid = await mainBranch();
   const bal = p.data.useBonus ? await balance(me) : 0;
   const now = dateTimeStr(new Date());

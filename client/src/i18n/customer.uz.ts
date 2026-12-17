@@ -11,7 +11,7 @@ export default {
   cart: "Mening savatim ({{n}})", edit: "O‘zgartirish", clear: "Tozalash", total: "Jami:", checkout: "Buyurtmani rasmiylashtirish", empty: "Savat bo‘sh — taom qo‘shing",
   method: "Buyurtma yetkazish usuli", delivery: "Yetkazib berish", deliveryT: "(25–40 daqiqa)", takeaway: "Olib ketish", takeawayT: "(10–15 daqiqa)",
   invite: "Do‘stingizni taklif qiling va <b>20 000 so‘m</b> bonus oling!", inviteCopied: "Taklif havolasi nusxalandi",
-  co: { title: "Buyurtmani rasmiylashtirish", address: "Yetkazish manzili", pay: "To‘lov usuli", useBonus: "Bonusdan foydalanish (jami summaning 30% gacha)", note: "Izoh (ixtiyoriy)", confirm: "Tasdiqlash", done: "Buyurtma qabul qilindi! Holatini “Mening buyurtmalarim” bo‘limida kuzating." },
+  co: { name: "Ismingiz", phone: "Telefon raqam", getCode: "Kod olish", code: "SMS kod", demoCode: "Demo rejim: SMS yuborilmadi, kod — {{code}}", badPhone: "Telefon raqamni +998XXXXXXXXX ko‘rinishida kiriting", badCode: "SMS kod noto‘g‘ri", addrPh: "Masalan: Chilonzor, 12-mavze, 5-uy", title: "Buyurtmani rasmiylashtirish", address: "Yetkazish manzili", pay: "To‘lov usuli", useBonus: "Bonusdan foydalanish (jami summaning 30% gacha)", note: "Izoh (ixtiyoriy)", confirm: "Tasdiqlash", done: "Buyurtma qabul qilindi! Holatini “Mening buyurtmalarim” bo‘limida kuzating." },
   pay: { cash: "Naqd pul", card: "Bank kartasi", click: "Click", payme: "Payme" },
   st: { new: "Qabul qilindi", preparing: "Tayyorlanmoqda", ready: "Tayyor", delivering: "Yo‘lda", completed: "Yetkazildi", cancelled: "Bekor qilindi" },
   ord: { sub: "Buyurtmalaringiz va ularning holati", repeat: "Qayta buyurtma", earned: "+{{n}} bonus", paid: "To‘langan", unpaid: "To‘lanmagan" },

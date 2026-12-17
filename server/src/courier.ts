@@ -67,7 +67,7 @@ courierRouter.get("/dashboard", can("orders", "view"), async (req, res) => {
   const me = res.locals.user.id;
   const today = `${dayStr(new Date())} 00:00:00`;
   const all = await rowsOf((q) => q.where("deliveries.courier_id", me).where("deliveries.created_at", ">=", today), 100);
-  const fresh = await rowsOf((q) => q.where({ "deliveries.branch_id": bid, "deliveries.status": "new" }));
+  const fresh = await rowsOf((q) => q.where({ "deliveries.branch_id": bid, "deliveries.status": "new" }).whereIn("orders.status", ["ready", "delivering", "completed"])); // oshpaz "Tayyor" degandan keyin
   const done = all.filter((d) => d.status === "delivered");
   const branch = await db("branches").where("id", bid).first();
   const avg = done.length ? Math.round(done.reduce((a, d) => a + mins(d.at, d.deliveredAt!), 0) / done.length) : 0;

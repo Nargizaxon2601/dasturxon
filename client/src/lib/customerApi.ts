@@ -8,7 +8,8 @@ const send = (method: string, body?: unknown) => ({ method, body: body === undef
 export const customerApi = {
   home: () => request<CHome>("/customer/home"),
   fav: (id: number) => request<{ ok: true; favorite: boolean }>(`/customer/favorites/${id}`, send("POST")),
-  order: (b: { type: "delivery" | "takeaway"; address?: string; pay: string; useBonus?: boolean; note?: string; items: { dishId: number; qty: number }[] }) => request<{ ok: true; id?: number }>("/customer/orders", send("POST", b)),
+  otp: (phone: string) => request<{ ok: true; demoCode?: string }>("/customer/otp", send("POST", { phone })),
+  order: (b: { phone?: string; code?: string; name?: string; type: "delivery" | "takeaway"; address?: string; pay: string; useBonus?: boolean; note?: string; items: { dishId: number; qty: number }[] }) => request<{ ok: true; id?: number }>("/customer/orders", send("POST", b)),
   orders: () => request<{ rows: COrder[] }>("/customer/orders"),
   addresses: () => request<{ rows: { id: number; label: string; address: string; is_default: number | boolean }[] }>("/customer/addresses"),
   addAddress: (b: { label: string; address: string; isDefault?: boolean }) => request<{ ok: true }>("/customer/addresses", send("POST", b)),

@@ -129,6 +129,7 @@ export default function LoginPage() {
           </div>
 
           <form onSubmit={onSubmit} className="w-full max-w-[610px]" noValidate>
+            <button type="button" onClick={() => navigate("/")} className="mb-3 text-[15px] font-medium text-brand-700 hover:underline">← Bosh sahifa</button>
             <h2 className="text-center text-4xl font-extrabold tracking-tight xl:text-[2.75rem]">
               {t("login.title")}
             </h2>

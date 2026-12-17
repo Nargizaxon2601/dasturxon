@@ -125,26 +125,34 @@ function CartBox({ d }: { d: CHome | null }) {
           </button>
         ))}</div>
       </Card>
-      {open && <Checkout type={type} rows={rows} total={total} bonus={d?.bonus ?? 0} onClose={() => setOpen(false)} onDone={() => { clear(); setOpen(false); showToast(t(`${k}.co.done`)); }} />}
+      {open && <Checkout type={type} rows={rows} total={total} bonus={d?.bonus ?? 0} needPhone={!d?.user.phone} onClose={() => setOpen(false)} onDone={() => { clear(); setOpen(false); showToast(t(`${k}.co.done`)); }} />}
     </>
   );
 }
 
-function Checkout({ type, rows, total, bonus, onClose, onDone }: { type: "delivery" | "takeaway"; rows: { d: CDish; q: number }[]; total: number; bonus: number; onClose: () => void; onDone: () => void }) {
+function Checkout({ type, rows, total, bonus, needPhone, onClose, onDone }: { type: "delivery" | "takeaway"; rows: { d: CDish; q: number }[]; total: number; bonus: number; needPhone: boolean; onClose: () => void; onDone: () => void }) {
   const { t } = useTranslation();
   const { showToast } = useManager();
   const [addrs, setAddrs] = useState<{ id: number; label: string; address: string }[]>([]);
-  const [f, setF] = useState({ address: "", pay: localStorage.getItem("customer.pay") ?? "click", useBonus: false, note: "" });
-  useEffect(() => { customerApi.addresses().then((r) => { setAddrs(r.rows); setF((x) => ({ ...x, address: r.rows[0]?.address ?? "" })); }).catch(() => {}); }, []);
+  const [f, setF] = useState({ address: "", pay: localStorage.getItem("customer.pay") ?? "click", useBonus: false, note: "", name: "", phone: "+998", code: "" });
+  const [sent, setSent] = useState<string | null>(null);
+  const getCode = async () => { try { const r = await customerApi.otp(f.phone); setSent(r.demoCode ?? ""); } catch { showToast(t(`${k}.co.badPhone`)); } };
+  useEffect(() => { if (!needPhone) customerApi.addresses().then((r) => { setAddrs(r.rows); setF((x) => ({ ...x, address: r.rows[0]?.address ?? "" })); }).catch(() => {}); }, [needPhone]);
   const used = f.useBonus ? Math.min(bonus, Math.floor((total * 0.3) / 1000) * 1000) : 0;
-  const go = async () => { try { await customerApi.order({ type, address: type === "delivery" ? f.address : undefined, pay: f.pay, useBonus: f.useBonus, note: f.note || undefined, items: rows.map((r) => ({ dishId: r.d.id, qty: r.q })) }); onDone(); } catch { showToast(t("manager.common.error")); } };
+  const go = async () => { try { await customerApi.order({ ...(needPhone ? { phone: f.phone.replace(/\s/g, ""), code: f.code, name: f.name || undefined } : {}), type, address: type === "delivery" ? f.address : undefined, pay: f.pay, useBonus: f.useBonus, note: f.note || undefined, items: rows.map((r) => ({ dishId: r.d.id, qty: r.q })) }); onDone(); } catch (e) { showToast(String((e as Error).message).includes("OTP") ? t(`${k}.co.badCode`) : t("manager.common.error")); } };
   return (
     <Modal title={t(`${k}.co.title`)} onClose={onClose} width="max-w-lg">
-      {type === "delivery" && <Row label={t(`${k}.co.address`)}><Select value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })}>{addrs.map((a) => <option key={a.id} value={a.address}>{a.label}: {a.address}</option>)}</Select></Row>}
+      {needPhone && <>
+        <Row label={t(`${k}.co.name`)}><input value={f.name} maxLength={80} onChange={(e) => setF({ ...f, name: e.target.value })} className={inputCls} /></Row>
+        <Row label={t(`${k}.co.phone`)}><div className="flex gap-2"><input value={f.phone} maxLength={17} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="+998901234567" className={inputCls} /><button onClick={getCode} className="shrink-0 rounded-xl px-3 text-[14px] font-medium text-brand-700 ring-1 ring-brand-300">{t(`${k}.co.getCode`)}</button></div></Row>
+        {sent !== null && <Row label={t(`${k}.co.code`)}><div><input value={f.code} maxLength={4} onChange={(e) => setF({ ...f, code: e.target.value })} className={inputCls} />{sent && <p className="mt-1 text-[13px] text-amber-700">{t(`${k}.co.demoCode`, { code: sent })}</p>}</div></Row>}
+      </>}
+      {type === "delivery" && (needPhone ? <Row label={t(`${k}.co.address`)}><input value={f.address} maxLength={160} onChange={(e) => setF({ ...f, address: e.target.value })} placeholder={t(`${k}.co.addrPh`)} className={inputCls} /></Row>
+        : <Row label={t(`${k}.co.address`)}><Select value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })}>{addrs.map((a) => <option key={a.id} value={a.address}>{a.label}: {a.address}</option>)}</Select></Row>)}
       <Row label={t(`${k}.co.pay`)}><Select value={f.pay} onChange={(e) => setF({ ...f, pay: e.target.value })}>{["click", "payme", "card", "cash"].map((p) => <option key={p} value={p}>{t(`${k}.pay.${p}`)}</option>)}</Select></Row>
-      <Row label={`${t(`${k}.co.useBonus`)} — ${fmtNum(bonus)}`}><Switch on={f.useBonus} onChange={(v) => setF({ ...f, useBonus: v })} label="bonus" /></Row>
+      {bonus > 0 && <Row label={`${t(`${k}.co.useBonus`)} — ${fmtNum(bonus)}`}><Switch on={f.useBonus} onChange={(v) => setF({ ...f, useBonus: v })} label="bonus" /></Row>}
       <Row label={t(`${k}.co.note`)}><input value={f.note} maxLength={200} onChange={(e) => setF({ ...f, note: e.target.value })} className={inputCls} /></Row>
-      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3"><span className="text-[15px]">{t(`${k}.total`)} <b className="text-[18px]">{fmtMoney(total - used)}</b>{!!used && <s className="ml-2 text-slate-500">{fmtMoney(total)}</s>}</span><PrimaryButton onClick={go} disabled={type === "delivery" && !f.address}>{t(`${k}.co.confirm`)}</PrimaryButton></div>
+      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3"><span className="text-[15px]">{t(`${k}.total`)} <b className="text-[18px]">{fmtMoney(total - used)}</b>{!!used && <s className="ml-2 text-slate-500">{fmtMoney(total)}</s>}</span><PrimaryButton onClick={go} disabled={(type === "delivery" && f.address.trim().length < 5) || (needPhone && f.code.length !== 4)}>{t(`${k}.co.confirm`)}</PrimaryButton></div>
     </Modal>
   );
 }

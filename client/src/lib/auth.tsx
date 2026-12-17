@@ -6,6 +6,7 @@ interface AuthState {
   loading: boolean;
   login: (login: string, password: string, remember: boolean) => Promise<void>;
   logout: () => void;
+  guest: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -28,6 +29,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async login(login, password, remember) {
       const r = await api.login(login, password, remember);
       saveToken(r.token, remember);
+      setUser(r.user);
+    },
+    async guest() {
+      const r = await api.guest();
+      saveToken(r.token, true);
       setUser(r.user);
     },
     logout() {

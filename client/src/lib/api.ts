@@ -54,6 +54,7 @@ export function clearToken() {
 }
 
 export const api = {
+  guest: () => request<{ token: string; user: User }>("/auth/guest", { method: "POST" }),
   login: (login: string, password: string, remember: boolean) =>
     request<{ token: string; user: User }>("/auth/login", {
       method: "POST",

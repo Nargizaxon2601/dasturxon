@@ -87,6 +87,17 @@ authRouter.post("/login", async (req, res) => {
   res.json({ token, user: toPublic(user), passwordExpired });
 });
 
+/** Mijoz uchun parolsiz kirish: har bir brauzerga alohida "mehmon" mijoz yaratiladi (telefon buyurtmada tasdiqlanadi) */
+authRouter.post("/guest", async (req, res) => {
+  const now = new Date();
+  const username = `guest_${crypto.randomUUID().slice(0, 12)}`;
+  const [row] = await db("users").insert({ username, full_name: "Mehmon", role: "customer", status: "active", password_hash: `!${crypto.randomUUID()}`, created_at: dateTimeStr(now) }).returning("id");
+  const user = await db<UserRow>("users").where({ id: typeof row === "object" ? row.id : row }).first();
+  const sid = crypto.randomUUID();
+  await db("sessions").insert({ id: sid, user_id: user!.id, ip: req.ip ?? "", device: deviceOf(req.get("user-agent") ?? ""), remember: true, created_at: dateTimeStr(now), last_seen_at: dateTimeStr(now), expires_at: dateTimeStr(new Date(now.getTime() + 30 * 864e5)) });
+  res.json({ token: jwt.sign({ sub: user!.id, sid }, config.jwtSecret, { expiresIn: "30d" }), user: toPublic(user!) });
+});
+
 /**
  * Token va seansni tekshiradi: seans bekor qilinmagan, muddati o'tmagan,
  * foydalanuvchi faol va harakatsizlik vaqti (avtomatik chiqish) oshmagan bo'lishi kerak.
