@@ -3,13 +3,14 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   BarChart3, Bell, BookOpen, Boxes, CalendarClock, ClipboardList, FileBarChart, Headphones, ListChecks,
-  ReceiptText, Tag, UserRound, Users, Wallet, Armchair,
+  ReceiptText, Tag, UserRound, Users, Wallet, Armchair, ShoppingCart, History, CreditCard, Receipt, Undo2, Percent, Calculator, Timer, Settings, ChevronDown,
 } from "lucide-react";
 import { Ctx as AdminCtx, type AdminState } from "../admin/AdminContext";
 import { LogoMark, Wordmark } from "../components/Logo";
 import { managerApi, type ManagerDashboard } from "../lib/managerApi";
 import type { Dashboard } from "../lib/api";
 import { dayStr } from "./ui";
+import { request } from "../lib/api";
 
 export const MANAGER_MENU = [
   { key: "dashboard", path: "/manager", Icon: BarChart3 },
@@ -28,6 +29,20 @@ export const MANAGER_MENU = [
   { key: "notifications", path: "/manager/notifications", Icon: Bell },
 ] as const;
 
+export const CASHIER_MENU = [
+  { key: "pos", path: "/cashier", Icon: ShoppingCart },
+  { key: "history", path: "/cashier/history", Icon: History },
+  { key: "tables", path: "/cashier/tables", Icon: Armchair },
+  { key: "payments", path: "/cashier/payments", Icon: CreditCard },
+  { key: "receipts", path: "/cashier/receipts", Icon: Receipt },
+  { key: "refund", path: "/cashier/refund", Icon: Undo2 },
+  { key: "promos", path: "/cashier/promos", Icon: Percent },
+  { key: "customers", path: "/cashier/customers", Icon: Users },
+  { key: "report", path: "/cashier/report", Icon: Calculator },
+  { key: "shift", path: "/cashier/shift", Icon: Timer },
+  { key: "settings", path: "/cashier/settings", Icon: Settings },
+] as const;
+
 interface ManagerState { day: string; setDay: (d: string) => void; dash: ManagerDashboard | null; reload: () => Promise<void>; showToast: (m: string) => void }
 const MCtx = createContext<ManagerState | null>(null);
 export function useManager() {
@@ -36,8 +51,10 @@ export function useManager() {
   return c;
 }
 
-function Sidebar({ dash }: { dash: ManagerDashboard | null }) {
+function Sidebar({ dash, cashier }: { dash: ManagerDashboard | null; cashier?: boolean }) {
   const { t } = useTranslation();
+  const menu = cashier ? CASHIER_MENU : MANAGER_MENU;
+  const ns = cashier ? "cashier" : "manager";
   return (
     <aside className="sticky top-0 flex h-[var(--vh)] w-[260px] shrink-0 flex-col bg-[linear-gradient(180deg,#0a4a2a_0%,#063d22_100%)] text-white">
       <div className="flex flex-col items-center px-4 pt-3 pb-3">
@@ -45,12 +62,13 @@ function Sidebar({ dash }: { dash: ManagerDashboard | null }) {
         <Wordmark className="text-[26px] leading-none" />
         <p className="mt-1 text-[13px] text-white/90">{t("brand.tagline")}</p>
       </div>
+      {cashier && <div className="mx-3 mb-2 flex items-center gap-3 rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-[16px] font-semibold"><Calculator className="h-5 w-5" /><span className="flex-1">{t("cashier.panel")}</span><ChevronDown className="h-4 w-4" /></div>}
       <nav className="mt-1 flex-1 space-y-0.5 overflow-y-auto px-3">
-        {MANAGER_MENU.map(({ key, path, Icon }) => (
-          <NavLink key={key} to={path} end={path === "/manager"}
+        {menu.map(({ key, path, Icon }) => (
+          <NavLink key={key} to={path} end={path === "/manager" || path === "/cashier"}
             className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-[6px] text-[15.5px] leading-tight transition ${isActive ? "bg-brand-500 font-semibold shadow-md" : "text-white/95 hover:bg-white/10"}`}>
             <Icon className="h-[21px] w-[21px] shrink-0" strokeWidth={1.8} />
-            <span className="flex-1">{t(`manager.menu.${key}`)}</span>
+            <span className="flex-1">{t(`${ns}.menu.${key}`)}</span>
             {key === "orders" && !!dash?.badges.orders && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold">{dash.badges.orders}</span>}
             {key === "notifications" && !!dash?.badges.notifications && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold">{dash.badges.notifications}</span>}
           </NavLink>
@@ -69,11 +87,13 @@ function Sidebar({ dash }: { dash: ManagerDashboard | null }) {
 }
 
 /** Menejer paneli: admin komponentlaridan foydalanadi, lekin faqat o'z filiali bilan ishlaydi */
-export default function ManagerLayout() {
+export default function ManagerLayout({ cashier }: { cashier?: boolean } = {}) {
+  const [cb, setCb] = useState<{ id: number; name: string } | null>(null);
+  useEffect(() => { if (cashier) request<{ branch: { id: number; name: string } }>("/cashier/dashboard").then((r) => setCb(r.branch)).catch(() => {}); }, [cashier]);
   const [day, setDay] = useState(() => dayStr(new Date()));
   const [dash, setDash] = useState<ManagerDashboard | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const reload = useCallback(async () => { setDash(await managerApi.dashboard(day)); }, [day]);
+  const reload = useCallback(async () => { if (!cashier) setDash(await managerApi.dashboard(day)); }, [day, cashier]);
   useEffect(() => { reload().catch(() => setDash(null)); }, [reload]);
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -82,15 +102,15 @@ export default function ManagerLayout() {
 
   // Admin komponentlari (Topbar, CatalogPage) uchun mos kontekst
   const adminValue = useMemo<AdminState>(() => ({
-    branch: String(dash?.branch.id ?? ""), setBranch: () => {}, locked: true, reload, toast, showToast,
-    data: dash ? ({ branches: [{ id: dash.branch.id, name: dash.branch.name, city: "" }], unreadNotifications: dash.badges.notifications, support: { phone: "+998 71 200 00 00" }, version: "1.0.0" } as unknown as Dashboard) : null,
-  }), [dash, reload, toast, showToast]);
+    branch: String(dash?.branch.id ?? cb?.id ?? ""), setBranch: () => {}, locked: true, reload, toast, showToast,
+    data: cashier && cb ? ({ branches: [{ id: cb.id, name: cb.name, city: "" }], unreadNotifications: 1, support: { phone: "+998 71 200 00 00" }, version: "1.0.0" } as unknown as Dashboard) : dash ? ({ branches: [{ id: dash.branch.id, name: dash.branch.name, city: "" }], unreadNotifications: dash.badges.notifications, support: { phone: "+998 71 200 00 00" }, version: "1.0.0" } as unknown as Dashboard) : null,
+  }), [dash, reload, toast, showToast, cashier, cb]);
 
   return (
     <MCtx.Provider value={{ day, setDay, dash, reload, showToast }}>
       <AdminCtx.Provider value={adminValue}>
         <div className="flex min-h-[var(--vh)] bg-[#f3f6f4]">
-          <Sidebar dash={dash} />
+          <Sidebar dash={dash} cashier={cashier} />
           <main className="min-w-0 flex-1 px-5 pt-3 pb-4"><Outlet /></main>
         </div>
         {toast && <div role="status" className="fixed right-6 bottom-6 z-[100] rounded-xl bg-slate-900 px-5 py-3 text-white shadow-xl">{toast}</div>}

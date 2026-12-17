@@ -29,11 +29,13 @@ import MSchedule from "./manager/pages/SchedulePage";
 import MTasks from "./manager/pages/TasksPage";
 import MNotifications from "./manager/pages/NotificationsPage";
 import { BookOpen, Tag } from "lucide-react";
+import PosPage from "./cashier/PosPage";
+import * as CP from "./cashier/pages";
 
 export default function App() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  const home = user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : "/";
+  const home = user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : user?.role === "cashier" ? "/cashier" : "/";
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to={home} replace /> : <LoginPage />} />
@@ -68,7 +70,21 @@ export default function App() {
         <Route path="notifications" element={<MNotifications />} />
         <Route path="*" element={<Navigate to="/manager" replace />} />
       </Route>
-      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : user.role === "manager" ? <Navigate to="/manager" replace /> : <HomePage />} />
+      <Route path="/cashier" element={user?.role === "cashier" ? <ManagerLayout cashier /> : <Navigate to={user ? "/" : "/login"} replace />}>
+        <Route index element={<PosPage />} />
+        <Route path="history" element={<CP.HistoryPage key="h" />} />
+        <Route path="tables" element={<MTables />} />
+        <Route path="payments" element={<CP.PaymentsPage />} />
+        <Route path="receipts" element={<CP.HistoryPage key="r" paidOnly />} />
+        <Route path="refund" element={<CP.RefundPage />} />
+        <Route path="promos" element={<CP.PromosPage />} />
+        <Route path="customers" element={<CP.CustomersPage />} />
+        <Route path="report" element={<CP.ReportPage />} />
+        <Route path="shift" element={<CP.ShiftPage />} />
+        <Route path="settings" element={<CP.SettingsPage />} />
+        <Route path="*" element={<Navigate to="/cashier" replace />} />
+      </Route>
+      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : user.role === "manager" ? <Navigate to="/manager" replace /> : user.role === "cashier" ? <Navigate to="/cashier" replace /> : <HomePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

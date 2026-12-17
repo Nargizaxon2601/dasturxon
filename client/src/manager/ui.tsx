@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Topbar, pill } from "../admin/components/Topbar";
@@ -35,7 +35,7 @@ export function StatusPill({ s }: { s: OrderStatus }) {
 }
 
 /** Menejer sahifalari sarlavhasi: filial (qulflangan) + sana tanlash */
-export function MTopbar({ title, subtitle, icon, date = true }: { title: string; subtitle: string; icon: ReactNode; date?: boolean }) {
+export function MTopbar({ title, subtitle, icon, date = true, clock }: { title: string; subtitle: string; icon: ReactNode; date?: boolean; clock?: boolean }) {
   const { t } = useTranslation();
   const { day, setDay } = useManager();
   const today = dayStr(new Date());
@@ -47,7 +47,7 @@ export function MTopbar({ title, subtitle, icon, date = true }: { title: string;
       <input type="date" value={day} max={today} onChange={(e) => e.target.value && setDay(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label={t("manager.today")}
         onClick={(e) => (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.()} />
     </label>
-  ) : null;
+  ) : clock ? <Clock /> : null;
   return <Topbar icon={icon} title={title} subtitle={subtitle} extra={extra} />;
 }
 
@@ -98,3 +98,11 @@ export function Bars({ data, height = 180, color = "#1f8a4c", fmt = fmtNum }: { 
 }
 
 export const CAT_COLORS = ["#1f9a4c", "#2f80ed", "#f5a623", "#a66cf0", "#f78fb3", "#c7ccd1"];
+
+function Clock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => { const id = window.setInterval(() => setNow(new Date()), 30000); return () => window.clearInterval(id); }, []);
+  return (
+    <span className={`${pill} font-semibold`}><CalendarDays className="h-6 w-6 text-brand-600" /><span className="text-[16px] whitespace-nowrap">{dmy(dayStr(now))}, {String(now.getHours()).padStart(2, "0")}:{String(now.getMinutes()).padStart(2, "0")}</span></span>
+  );
+}

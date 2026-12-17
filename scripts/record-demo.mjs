@@ -31,5 +31,12 @@ const mUrls = ["/manager/dashboard", "/manager/summary", "/manager/tables", "/ma
 for (const st of ["all", "active", "new", "preparing", "ready", "delivering", "completed", "cancelled"]) for (const page of [1, 2, 3]) mUrls.push(`/manager/orders?status=${st}&page=${page}`);
 for (const page of [1, 2, 3]) mUrls.push(`/manager/customers?page=${page}`);
 for (const u of mUrls) { const r = await fetch(API + u, { headers: MH }); if (!r.ok) { console.log("xato", r.status, u); continue; } out[u] = await r.json(); }
+// Kassir paneli
+const ct = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login: "kassir", password: "demo123" }) })).json();
+const CH = { Authorization: `Bearer ${ct.token}` };
+const cUrls = ["/cashier/dashboard", "/cashier/payments", "/cashier/report", "/cashier/refunds", "/cashier/shift", "/cashier/customers", "/cashier/customers?page=2", "/cashier/customers?page=3"];
+for (const st of ["all", "paid", "unpaid", "refunded", "cancelled"]) for (const page of [1, 2]) cUrls.push(`/cashier/orders?status=${st}&page=${page}`);
+for (const u of cUrls) { const r = await fetch(API + u, { headers: CH }); if (r.ok) out[u] = await r.json(); }
+for (const o of out["/cashier/orders?status=all&page=1"].rows) out[`/cashier/orders/${o.id}`] = await (await fetch(`${API}/cashier/orders/${o.id}`, { headers: CH })).json();
 fs.writeFileSync("client/public/demo-data.json", JSON.stringify(out));
 console.log("yozildi:", Object.keys(out).length, "ta javob");
