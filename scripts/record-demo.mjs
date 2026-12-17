@@ -60,5 +60,9 @@ for (const o of out["/waiter/dashboard"].active) out[`/waiter/orders/${o.id}/rec
 const kr = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login: "kuryer", password: "demo123" }) })).json();
 const KRH = { Authorization: `Bearer ${kr.token}` };
 for (const u of ["/courier/dashboard", "/courier/earnings", "/courier/reviews", "/courier/messages", "/courier/history?page=1", "/courier/history?page=2", "/courier/history?page=3"]) { const r = await fetch(API + u, { headers: KRH }); if (r.ok) out[u] = await r.json(); else console.log("xato", u, r.status); }
+// Mijoz paneli
+const mj = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login: "mijoz", password: "demo123" }) })).json();
+const MJH = { Authorization: `Bearer ${mj.token}` };
+for (const u of ["/customer/home", "/customer/orders", "/customer/addresses", "/customer/bonus", "/customer/feedback"]) { const r = await fetch(API + u, { headers: MJH }); if (r.ok) out[u] = await r.json(); else console.log("xato", u, r.status); }
 fs.writeFileSync("client/public/demo-data.json", JSON.stringify(out));
 console.log("yozildi:", Object.keys(out).length, "ta javob");

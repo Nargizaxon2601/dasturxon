@@ -15,6 +15,7 @@ import kitchenUz from "./kitchen.uz";
 import storeUz from "./store.uz";
 import waiterUz from "./waiter.uz";
 import courierUz from "./courier.uz";
+import customerUz from "./customer.uz";
 
 type Tree = { [k: string]: unknown };
 /** Ichma-ich obyektlarni birlashtirish (keyingi bo'lim tarjimalari asosiysini to'ldiradi) */
@@ -33,9 +34,9 @@ const saved = localStorage.getItem("lang") as Lang | null;
 
 i18n.use(initReactI18next).init({
   resources: {
-    uz: { translation: { ...uz, admin: merge(adminUz, admin2Uz), manager: managerUz, cashier: cashierUz, kitchen: kitchenUz, store: storeUz, waiter: waiterUz, courier: courierUz } },
-    ru: { translation: { ...ru, admin: merge(adminRu, admin2Ru), manager: managerUz, cashier: cashierUz, kitchen: kitchenUz, store: storeUz, waiter: waiterUz, courier: courierUz } },
-    en: { translation: { ...en, admin: merge(adminEn, admin2En), manager: managerUz, cashier: cashierUz, kitchen: kitchenUz, store: storeUz, waiter: waiterUz, courier: courierUz } },
+    uz: { translation: { ...uz, admin: merge(adminUz, admin2Uz), manager: managerUz, cashier: cashierUz, kitchen: kitchenUz, store: storeUz, waiter: waiterUz, courier: courierUz, customer: customerUz } },
+    ru: { translation: { ...ru, admin: merge(adminRu, admin2Ru), manager: managerUz, cashier: cashierUz, kitchen: kitchenUz, store: storeUz, waiter: waiterUz, courier: courierUz, customer: customerUz } },
+    en: { translation: { ...en, admin: merge(adminEn, admin2En), manager: managerUz, cashier: cashierUz, kitchen: kitchenUz, store: storeUz, waiter: waiterUz, courier: courierUz, customer: customerUz } },
   },
   lng: saved && LANGS.includes(saved) ? saved : "uz",
   fallbackLng: "uz",

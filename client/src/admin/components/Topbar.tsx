@@ -36,7 +36,7 @@ const LANGS = [
   { code: "en", label: "EN", Flag: FlagGB },
 ];
 
-export function Topbar({ title, subtitle, back, icon, extra }: { title: ReactNode; subtitle: ReactNode; back?: boolean; icon?: ReactNode; extra?: ReactNode }) {
+export function Topbar({ title, subtitle, back, icon, extra, hideBranch }: { title: ReactNode; subtitle: ReactNode; back?: boolean; icon?: ReactNode; extra?: ReactNode; hideBranch?: boolean }) {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const { branch, setBranch, data, reload, locked } = useAdmin();
@@ -67,6 +67,7 @@ export function Topbar({ title, subtitle, back, icon, extra }: { title: ReactNod
         <p className="truncate text-[16px] text-slate-700">{subtitle}</p>
       </div>
 
+      {!hideBranch && (
       <Dropdown
         button={() => (
           <button className={`${pill} min-w-[225px] font-semibold`}>
@@ -90,6 +91,7 @@ export function Topbar({ title, subtitle, back, icon, extra }: { title: ReactNod
           </>
         )}
       </Dropdown>
+      )}
       {extra}
 
       <Dropdown

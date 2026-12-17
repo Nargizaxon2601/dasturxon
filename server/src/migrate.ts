@@ -5,6 +5,7 @@ import { migrateLicense } from "./license.js";
 import { migrateStore } from "./store.js";
 import { migrateWaiter } from "./waiter.js";
 import { migrateCourier } from "./courier.js";
+import { migrateCustomer } from "./customer.js";
 import { migrateKitchen } from "./kitchen.js";
 import { migrateCashier } from "./cashier.js";
 import { migrateManager } from "./managerDb.js";
@@ -198,6 +199,7 @@ export async function migrate() {
   await migrateStore();
   await migrateWaiter();
   await migrateCourier();
+  await migrateCustomer();
 }
 
 if (process.argv[1]?.endsWith("migrate.ts") || process.argv[1]?.endsWith("migrate.js")) {
