@@ -146,12 +146,12 @@ managerRouter.get("/orders", can("orders", "view"), async (req, res) => {
   const p = req.query as Record<string, string>;
   const day = dayParam(req);
   const page = Math.max(1, num(p.page) || 1), limit = 12;
-  const q = orders(bid).where("day", day);
-  if (p.status && p.status !== "all") p.status === "active" ? q.whereIn("status", ["new", "preparing", "ready", "delivering"]) : q.where("status", p.status);
-  if (p.type && p.type !== "all") q.where("type", p.type);
+  const q = orders(bid).where("orders.day", day);
+  if (p.status && p.status !== "all") p.status === "active" ? q.whereIn("orders.status", ["new", "preparing", "ready", "delivering"]) : q.where("orders.status", p.status);
+  if (p.type && p.type !== "all") q.where("orders.type", p.type);
   if (p.q) q.where((w) => { w.where("orders.id", num(p.q.replace("#", ""))).orWhere("table_no", num(p.q)); });
   const total = num((await q.clone().count<{ c: number }[]>({ c: "*" }))[0].c);
-  const rows = await q.clone().leftJoin("users", "users.id", "orders.staff_id").select("orders.*", "users.full_name as staff").orderBy("created_at", "desc").limit(limit).offset((page - 1) * limit);
+  const rows = await q.clone().leftJoin("users", "users.id", "orders.staff_id").select("orders.*", "users.full_name as staff").orderBy("orders.created_at", "desc").limit(limit).offset((page - 1) * limit);
   const im = await itemsOf(rows.map((o: any) => o.id));
   const statusRows = await orders(bid).where("day", day).select("status").count({ c: "*" }).groupBy("status");
   res.json({
@@ -274,7 +274,10 @@ managerRouter.get("/stock", can("stock", "view"), async (req, res) => {
     .select("products.id", "products.name", "products.unit", "products.cost", "stock.qty", "stock.min_qty").orderBy("products.name");
   const moves = await db("stock_moves").join("products", "products.id", "stock_moves.product_id").leftJoin("users", "users.id", "stock_moves.user_id")
     .where("stock_moves.branch_id", bid).whereNot("stock_moves.type", "sale").select("stock_moves.*", "products.name", "products.unit", "users.full_name as user").orderBy("stock_moves.id", "desc").limit(30);
-  const usage = await db("stock_moves").where({ branch_id: bid, type: "sale" }).where("created_at", ">=", dayStr(addDays(new Date(), -7))).select("product_id").sum({ q: "qty" }).groupBy("product_id");
+  // Kunlik sarf: oxirgi 7 kun sotilgan taomlar × retsept
+  const usage = await db("order_items").join("orders", "orders.id", "order_items.order_id").join("recipes", "recipes.dish_id", "order_items.dish_id")
+    .where("orders.branch_id", bid).where("orders.day", ">=", dayStr(addDays(new Date(), -7))).whereNot("orders.status", "cancelled")
+    .select("recipes.product_id").sum({ q: db.raw("order_items.qty * recipes.qty") }).groupBy("recipes.product_id");
   const um = new Map(usage.map((u: any) => [u.product_id, num(u.q) / 7]));
   const items = rows.map((r: any) => ({ id: r.id, name: r.name, unit: r.unit, cost: num(r.cost), qty: num(r.qty), min: num(r.min_qty), value: Math.round(num(r.qty) * num(r.cost)), perDay: Math.round((um.get(r.id) ?? 0) * 100) / 100 }));
   res.json({

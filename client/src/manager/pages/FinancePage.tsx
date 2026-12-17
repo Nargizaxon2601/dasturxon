@@ -17,15 +17,13 @@ export default function FinancePage() {
   useEffect(() => { managerApi.finance().then(setD).catch(() => showToast(t("manager.common.error"))); }, [showToast, t]);
   const c = d?.current;
   const exTotal = d?.expenses.reduce((a, e) => a + e.value, 0) || 1;
-  const prev = d && d.months.length > 1 ? d.months[d.months.length - 2] : null;
-  const ch = (a: number, b?: number) => (b ? Math.round(((a - b) / Math.abs(b)) * 1000) / 10 : undefined);
 
   return (
     <div className="space-y-4">
       <MTopbar icon={<Wallet />} title={t("manager.menu.finance")} subtitle={t(`${k}.subtitle`)} date={false} />
       <div className="grid grid-cols-5 gap-3">
         {c && ([["revenue", "sales", Coins, "green"], ["food", "cost", Receipt, "orange"], ["gross", "gross", TrendingUp, "blue"], ["opex", "opex", Landmark, "purple"], ["net", "net", Wallet, "green"]] as const).map(([label, key, Icon, tone]) => (
-          <Stat key={key} label={label === "net" ? t(`${k}.net`) : t(`${k}.${label}`)} value={fmtNum(c[key])} unit={cur} Icon={Icon} tone={tone} delta={ch(c[key], prev?.[key])} />
+          <Stat key={key} label={label === "net" ? t(`${k}.net`) : t(`${k}.${label}`)} value={fmtNum(c[key])} unit={cur} Icon={Icon} tone={tone} />
         ))}
       </div>
       <div className="grid grid-cols-[1.8fr_1fr] gap-4">

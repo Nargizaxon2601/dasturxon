@@ -24,5 +24,12 @@ for (const l of ["admin", "menejer", "ofitsiant", "oshxona", "kassir", "omborchi
   users[l] = r.user;
 }
 out.__users = users;
+// Menejer paneli (o'z filiali)
+const mt = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login: "menejer", password: "demo123" }) })).json();
+const MH = { Authorization: `Bearer ${mt.token}` };
+const mUrls = ["/manager/dashboard", "/manager/summary", "/manager/tables", "/manager/stock", "/manager/staff", "/manager/finance", "/manager/shifts", "/manager/tasks", "/manager/notifications"];
+for (const st of ["all", "active", "new", "preparing", "ready", "delivering", "completed", "cancelled"]) for (const page of [1, 2, 3]) mUrls.push(`/manager/orders?status=${st}&page=${page}`);
+for (const page of [1, 2, 3]) mUrls.push(`/manager/customers?page=${page}`);
+for (const u of mUrls) { const r = await fetch(API + u, { headers: MH }); if (!r.ok) { console.log("xato", r.status, u); continue; } out[u] = await r.json(); }
 fs.writeFileSync("client/public/demo-data.json", JSON.stringify(out));
 console.log("yozildi:", Object.keys(out).length, "ta javob");

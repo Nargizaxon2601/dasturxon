@@ -90,8 +90,8 @@ export default function ManagerDashboardPage() {
         <Card className="py-3">
           <CardTitle small extra={t(`${k}.byCategory`)}><PieChart className="mr-2 inline h-6 w-6 text-brand-600" />{t(`${k}.composition`)}</CardTitle>
           <div className="flex items-center gap-5">
-            <Donut size={140} thickness={28} segments={(d?.categories ?? []).map((c, i) => ({ value: c.value, color: CAT_COLORS[i % CAT_COLORS.length] }))}>
-              <b className="text-[18px] leading-tight">{fmtNum(d?.cards.sales.value ?? 0)}</b>
+            <Donut size={140} thickness={22} segments={(d?.categories ?? []).map((c, i) => ({ value: c.value, color: CAT_COLORS[i % CAT_COLORS.length] }))}>
+              <b className="text-[16px] leading-tight">{fmtNum(d?.cards.sales.value ?? 0)}</b>
               <span className="text-[13px] text-slate-600">{cur}</span>
             </Donut>
             <ul className="flex-1 space-y-1.5 text-[14px]">
@@ -181,7 +181,7 @@ export default function ManagerDashboardPage() {
       <div className="grid grid-cols-[1.75fr_1.3fr_1.2fr] gap-3">
         <Card className="py-3">
           <CardTitle small extra={t(`${k}.monthly`)}><Target className="mr-2 inline h-5 w-5 text-brand-600" />{t(`${k}.kpi`)}</CardTitle>
-          <div className="grid grid-cols-[1.25fr_1.2fr_0.85fr_1fr] gap-2">
+          <div className="grid grid-cols-[1.3fr_1.25fr_1fr_1fr] gap-2">
             {([["sales", Coins, cur], ["profit", BarChart3, cur], ["margin", Percent, "%"], ["guests", Users, ppl]] as const).map(([key, Icon, unit]) => (
               <div key={key} className="min-w-0 rounded-xl px-2.5 py-2 ring-1 ring-slate-200">
                 <div className="flex items-center gap-1.5 truncate text-[13px] whitespace-nowrap text-slate-700"><Icon className="h-4 w-4 text-brand-600" />{t(`${k}.kpis.${key}`)}</div>

@@ -49,8 +49,8 @@ export function LineChart({ points, height = 230, fmt = fmtMoney, axisFmt = fmtM
       <line x1={x(active)} x2={x(active)} y1={y(ap.value)} y2={y(0)} stroke={color} strokeOpacity=".25" />
       {points.map((p, i) => (
         <g key={i}>
-          <circle cx={x(i)} cy={y(p.value)} r={i === active ? 6 : 5} fill={color} stroke="#fff" strokeWidth="2" />
-          <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="12.5" fill="#334155">{p.label}</text>
+          <circle cx={x(i)} cy={y(p.value)} r={i === active ? 6 : points.length > 20 ? 3 : 5} fill={color} stroke="#fff" strokeWidth="2" />
+          {(points.length <= 14 || i % Math.ceil(points.length / 10) === 0 || i === points.length - 1) && <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="12.5" fill="#334155">{p.label}</text>}
           <rect x={x(i) - 20} y={T} width="40" height={H - T - B} fill="transparent" onMouseEnter={() => setHover(i)} />
         </g>
       ))}

@@ -58,7 +58,7 @@ export function Stat({ label, value, unit, Icon, tone, delta, pp, note }: { labe
       <IconTile tone={tone} size="md"><Icon className="h-7 w-7" strokeWidth={2} /></IconTile>
       <div className="min-w-0">
         <div className="truncate text-[13.5px] text-slate-700">{label}</div>
-        <div className="text-[22px] leading-tight font-bold tracking-tight whitespace-nowrap">{value}{unit && <span className="ml-1 text-[16px] font-semibold">{unit}</span>}</div>
+        <div className="truncate text-[20px] leading-tight font-bold tracking-tight whitespace-nowrap">{value}{unit && <span className="ml-1 text-[14px] font-semibold">{unit}</span>}</div>
         {delta !== undefined && <div className="mt-0.5"><Delta v={delta} pp={pp} note={note} small /></div>}
       </div>
     </div>

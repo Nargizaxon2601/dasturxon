@@ -63,7 +63,61 @@ async function seedManager() {
     cost: db.raw("cast(total * (40 + (id % 10)) / 100 as integer)"),
     customer_id: db.raw(`case when type = 'dine_in' then null else ${Number(minCustomer)} + (id % 1200) end`),
   });
-  if (!fresh) return;
+  if (fresh) await seedTables();
+  const now = new Date();
+  const today = dayStr(now);
+  // Har kuni: bugungi vazifalar
+  for (const b of await db("branches").select("id")) {
+    if (await db("tasks").where({ branch_id: b.id, due: today }).first()) continue;
+    const titles = ["Ombor qoldig‘ini tekshirish", "Yetkazib beruvchidan mahsulot qabul qilish", "Kechki smena jadvalini tasdiqlash", "Kunlik hisobotni tayyorlash"];
+    for (const [i, title] of titles.entries()) await db("tasks").insert({ branch_id: b.id, title, due: today, done: i === 0, priority: i === 1 ? "high" : "normal", created_at: dateTimeStr(now) });
+  }
+  // Band stollar vaqti: kecha band qilinganlarini bugungi vaqtga yangilash
+  const stale = await db("restaurant_tables").where("status", "busy").where("since", "<", dateTimeStr(new Date(now.getTime() - 3 * 3600e3)));
+  for (const t of stale as any[]) await db("restaurant_tables").where({ id: t.id }).update({ since: dateTimeStr(new Date(now.getTime() - (20 + ((t.number * 23) % 70)) * 60000)) });
+  await db("reservations").where("status", "booked").where("at", "<", `${today} 00:00`).update({ at: db.raw(`'${today}' || substr(at, 11)`) });
+  // Smenalar (har hafta): joriy haftaning dushanba–shanba kunlari, xodimning ish vaqti bo'yicha
+  if (!(await db("shifts").where("day", dayStr(monday0())).first())) {
+  const staff = await db("users").whereNotIn("role", ["customer", "admin"]).whereNotNull("branch_id").where("status", "active");
+  const monday = monday0();
+  const shiftRows: Record<string, unknown>[] = [];
+  for (const u of staff as any[]) for (let d = 0; d < 7; d++) if ((d + u.id) % 7 !== 6) shiftRows.push({ user_id: u.id, day: dayStr(addDays(monday, d)), start: u.work_start ?? "09:00", end: u.work_end ?? "18:00" });
+  for (let i = 0; i < shiftRows.length; i += 300) await db("shifts").insert(shiftRows.slice(i, i + 300));
+  }
+
+
+  // Oxirgi 30 kun buyurtmalari tarkibi (kategoriya bo'yicha savdo, so'nggi buyurtmalar uchun)
+  const dishes = await db("dishes").select("id", "name", "price", "category_id");
+  const costRows = await db("recipes").join("products", "products.id", "recipes.product_id").select("recipes.dish_id", "recipes.qty", "products.cost");
+  const dcost = new Map<number, number>();
+  for (const c of costRows as any[]) dcost.set(c.dish_id, (dcost.get(c.dish_id) ?? 0) + Number(c.qty) * Number(c.cost));
+  const weighted = dishes.flatMap((d: any) => Array(d.category_id === 1 ? 6 : d.category_id === 6 ? 4 : d.category_id <= 3 ? 3 : 1).fill(d));
+  // Faqat tarkibi hali yo'q buyurtmalar (yangi kunlar ham qo'shiladi)
+  const orders = await db("orders").where("day", ">=", since30).whereNotExists(db("order_items").whereRaw("order_items.order_id = orders.id")).select("id", "guests");
+  if (!orders.length) return;
+  await db.transaction(async (trx) => {
+    let items: Record<string, unknown>[] = [];
+    for (const o of orders as any[]) {
+      const rr = rng(o.id);
+      const n = 1 + Math.floor(rr() * 3) + (o.guests > 3 ? 1 : 0);
+      let total = 0, cost = 0;
+      for (let i = 0; i < n; i++) {
+        const d = weighted[Math.floor(rr() * weighted.length)];
+        const qty = 1 + Math.floor(rr() * Math.max(1, o.guests / 2));
+        const c = Math.round(dcost.get(d.id) ?? Number(d.price) * 0.4);
+        items.push({ order_id: o.id, dish_id: d.id, name: d.name, category_id: d.category_id, qty, price: Number(d.price), cost: c });
+        total += qty * Number(d.price); cost += qty * c;
+      }
+      await trx("orders").where({ id: o.id }).update({ total, cost });
+      if (items.length >= 400) { await trx("order_items").insert(items); items = []; }
+    }
+    if (items.length) await trx("order_items").insert(items);
+  });
+}
+
+const monday0 = () => { const n = new Date(); return addDays(n, -((n.getDay() + 6) % 7)); };
+
+async function seedTables() {
 
   const now = new Date();
   const today = dayStr(now);
@@ -92,39 +146,5 @@ async function seedManager() {
       await db("stock").insert({ branch_id: b.id, product_id: p.id, qty, min_qty: min });
       await db("stock_moves").insert({ branch_id: b.id, product_id: p.id, type: "in", qty: Math.round(qty * 1.5 * 10) / 10, cost: Math.round(Number(p.cost) * qty * 1.5), note: "Boshlang‘ich kirim", created_at: dateTimeStr(addDays(now, -3)) });
     }
-    const titles = ["Ombor qoldig‘ini tekshirish", "Yetkazib beruvchidan mahsulot qabul qilish", "Keckki smena jadvalini tasdiqlash", "Kunlik hisobotni tayyorlash"];
-    for (const [i, title] of titles.entries()) await db("tasks").insert({ branch_id: b.id, title: title.replace("Keckki", "Kechki"), due: today, done: i === 0, priority: i === 1 ? "high" : "normal", created_at: dateTimeStr(now) });
   }
-  // Smenalar: joriy haftaning dushanba–shanba kunlari, xodimning ish vaqti bo'yicha
-  const staff = await db("users").whereNotIn("role", ["customer", "admin"]).whereNotNull("branch_id").where("status", "active");
-  const monday = addDays(now, -((now.getDay() + 6) % 7));
-  const shiftRows: Record<string, unknown>[] = [];
-  for (const u of staff as any[]) for (let d = 0; d < 7; d++) if ((d + u.id) % 7 !== 6) shiftRows.push({ user_id: u.id, day: dayStr(addDays(monday, d)), start: u.work_start ?? "09:00", end: u.work_end ?? "18:00" });
-  for (let i = 0; i < shiftRows.length; i += 300) await db("shifts").insert(shiftRows.slice(i, i + 300));
-
-  // Oxirgi 30 kun buyurtmalari tarkibi (kategoriya bo'yicha savdo, so'nggi buyurtmalar uchun)
-  const dishes = await db("dishes").select("id", "name", "price", "category_id");
-  const costRows = await db("recipes").join("products", "products.id", "recipes.product_id").select("recipes.dish_id", "recipes.qty", "products.cost");
-  const dcost = new Map<number, number>();
-  for (const c of costRows as any[]) dcost.set(c.dish_id, (dcost.get(c.dish_id) ?? 0) + Number(c.qty) * Number(c.cost));
-  const weighted = dishes.flatMap((d: any) => Array(d.category_id === 1 ? 6 : d.category_id === 6 ? 4 : d.category_id <= 3 ? 3 : 1).fill(d));
-  const orders = await db("orders").where("day", ">=", since30).select("id", "guests");
-  await db.transaction(async (trx) => {
-    let items: Record<string, unknown>[] = [];
-    for (const o of orders as any[]) {
-      const rr = rng(o.id);
-      const n = 1 + Math.floor(rr() * 3) + (o.guests > 3 ? 1 : 0);
-      let total = 0, cost = 0;
-      for (let i = 0; i < n; i++) {
-        const d = weighted[Math.floor(rr() * weighted.length)];
-        const qty = 1 + Math.floor(rr() * Math.max(1, o.guests / 2));
-        const c = Math.round(dcost.get(d.id) ?? Number(d.price) * 0.4);
-        items.push({ order_id: o.id, dish_id: d.id, name: d.name, category_id: d.category_id, qty, price: Number(d.price), cost: c });
-        total += qty * Number(d.price); cost += qty * c;
-      }
-      await trx("orders").where({ id: o.id }).update({ total, cost });
-      if (items.length >= 400) { await trx("order_items").insert(items); items = []; }
-    }
-    if (items.length) await trx("order_items").insert(items);
-  });
 }
