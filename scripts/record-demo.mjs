@@ -19,7 +19,7 @@ for (const u of out["/admin/users?q=&role=&branch=&page=1&limit=10"].items) awai
 for (const r of out["/admin/roles"].roles) { await rec(`/admin/roles/${r.id}/users`); await rec(`/admin/roles/${r.id}/activity`); }
 for (const d of out["/admin/catalog?status=all"].dishes) await rec(`/admin/catalog/dishes/${d.id}`);
 const users = {};
-for (const l of ["admin", "menejer", "ofitsiant", "oshxona", "kassir", "omborchi", "kuryer"]) {
+for (const l of ["admin", "menejer", "ofitsiant", "oshxona", "kassir", "omborchi", "kuryer", "mijoz"]) {
   const r = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login: l, password: "demo123" }) })).json();
   users[l] = r.user;
 }
