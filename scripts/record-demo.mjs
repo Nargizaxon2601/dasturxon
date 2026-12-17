@@ -43,5 +43,11 @@ const kt = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { 
 const KH = { Authorization: `Bearer ${kt.token}` };
 for (const u of ["/kitchen/dashboard", "/kitchen/dishes", "/kitchen/report"]) { const r = await fetch(API + u, { headers: KH }); if (r.ok) out[u] = await r.json(); }
 for (const d of out["/kitchen/dishes"].rows) if (!out[`/admin/catalog/dishes/${d.id}`]) out[`/admin/catalog/dishes/${d.id}`] = await (await fetch(`${API}/admin/catalog/dishes/${d.id}`, { headers: KH })).json();
+// Omborchi paneli
+const st = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login: "omborchi", password: "demo123" }) })).json();
+const SH = { Authorization: `Bearer ${st.token}` };
+const su = ["/store/dashboard", "/store/suppliers", "/store/orders", "/store/report", "/store/inventories"];
+for (const t of ["all", "in", "out", "writeoff"]) for (const p of [1, 2, 3]) su.push(`/store/moves?type=${t}&page=${p}`);
+for (const u of su) { const r = await fetch(API + u, { headers: SH }); if (r.ok) out[u] = await r.json(); else console.log("xato", u, r.status); }
 fs.writeFileSync("client/public/demo-data.json", JSON.stringify(out));
 console.log("yozildi:", Object.keys(out).length, "ta javob");

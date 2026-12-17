@@ -32,11 +32,12 @@ import { BookOpen, Tag } from "lucide-react";
 import PosPage from "./cashier/PosPage";
 import * as CP from "./cashier/pages";
 import * as KP from "./kitchen/pages";
+import * as SP from "./store/pages";
 
 export default function App() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  const home = user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : user?.role === "cashier" ? "/cashier" : user?.role === "kitchen" ? "/kitchen" : "/";
+  const home = user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : user?.role === "cashier" ? "/cashier" : user?.role === "kitchen" ? "/kitchen" : user?.role === "storekeeper" ? "/store" : "/";
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to={home} replace /> : <LoginPage />} />
@@ -99,7 +100,21 @@ export default function App() {
         <Route path="settings" element={<KP.KSettingsPage />} />
         <Route path="*" element={<Navigate to="/kitchen" replace />} />
       </Route>
-      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : user.role === "manager" ? <Navigate to="/manager" replace /> : user.role === "cashier" ? <Navigate to="/cashier" replace /> : user.role === "kitchen" ? <Navigate to="/kitchen" replace /> : <HomePage />} />
+      <Route path="/store" element={user?.role === "storekeeper" ? <ManagerLayout store /> : <Navigate to={user ? "/" : "/login"} replace />}>
+        <Route index element={<SP.StoreDashboard />} />
+        <Route path="stock" element={<SP.StockPage />} />
+        <Route path="in" element={<SP.MovePage key="in" type="in" />} />
+        <Route path="out" element={<SP.MovePage key="out" type="out" />} />
+        <Route path="inventory" element={<SP.InventoryPage />} />
+        <Route path="suppliers" element={<SP.SuppliersPage />} />
+        <Route path="orders" element={<SP.OrdersPage />} />
+        <Route path="history" element={<SP.HistoryPage />} />
+        <Route path="report" element={<SP.StoreReportPage />} />
+        <Route path="alerts" element={<SP.AlertsPage />} />
+        <Route path="settings" element={<SP.StoreSettingsPage />} />
+        <Route path="*" element={<Navigate to="/store" replace />} />
+      </Route>
+      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : user.role === "manager" ? <Navigate to="/manager" replace /> : user.role === "cashier" ? <Navigate to="/cashier" replace /> : user.role === "kitchen" ? <Navigate to="/kitchen" replace /> : user.role === "storekeeper" ? <Navigate to="/store" replace /> : <HomePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

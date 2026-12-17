@@ -3,13 +3,13 @@
  * O'qish so'rovlari demo-data.json dan beriladi, o'zgartirishlar saqlanmaydi.
  */
 const BASE = import.meta.env.BASE_URL;
-const KEYS = ["tab", "page", "status", "category", "branch", "role"];
+const KEYS = ["tab", "page", "status", "category", "branch", "role", "type"];
 type Data = Record<string, unknown> & { __users: Record<string, { id: number; username: string; fullName: string; role: string }> };
 
 const norm = (path: string) => {
   const [p, q = ""] = path.split("?");
   const sp = new URLSearchParams(q);
-  const keep = [...sp.entries()].filter(([k, v]) => KEYS.includes(k) && v && !(k === "page" && v === "1") && !(k === "branch" && v === "all") && !(k === "status" && v === "all") && !(k === "tab" && v === "all"));
+  const keep = [...sp.entries()].filter(([k, v]) => KEYS.includes(k) && v && !(k === "page" && v === "1") && !(k === "branch" && v === "all") && !(k === "status" && v === "all") && !(k === "tab" && v === "all") && !(k === "type" && v === "all"));
   keep.sort(([a], [b]) => a.localeCompare(b));
   return keep.length ? `${p}?${new URLSearchParams(keep)}` : p;
 };
