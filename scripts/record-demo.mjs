@@ -38,5 +38,10 @@ const cUrls = ["/cashier/dashboard", "/cashier/payments", "/cashier/report", "/c
 for (const st of ["all", "paid", "unpaid", "refunded", "cancelled"]) for (const page of [1, 2]) cUrls.push(`/cashier/orders?status=${st}&page=${page}`);
 for (const u of cUrls) { const r = await fetch(API + u, { headers: CH }); if (r.ok) out[u] = await r.json(); }
 for (const o of out["/cashier/orders?status=all&page=1"].rows) out[`/cashier/orders/${o.id}`] = await (await fetch(`${API}/cashier/orders/${o.id}`, { headers: CH })).json();
+// Oshxona paneli
+const kt = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login: "oshxona", password: "demo123" }) })).json();
+const KH = { Authorization: `Bearer ${kt.token}` };
+for (const u of ["/kitchen/dashboard", "/kitchen/dishes", "/kitchen/report"]) { const r = await fetch(API + u, { headers: KH }); if (r.ok) out[u] = await r.json(); }
+for (const d of out["/kitchen/dishes"].rows) if (!out[`/admin/catalog/dishes/${d.id}`]) out[`/admin/catalog/dishes/${d.id}`] = await (await fetch(`${API}/admin/catalog/dishes/${d.id}`, { headers: KH })).json();
 fs.writeFileSync("client/public/demo-data.json", JSON.stringify(out));
 console.log("yozildi:", Object.keys(out).length, "ta javob");

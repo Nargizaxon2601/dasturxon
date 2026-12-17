@@ -16,6 +16,7 @@ import { backupRouter, startBackupScheduler } from "./backup.js";
 import { securityRouter } from "./security.js";
 import { managerRouter } from "./manager.js";
 import { cashierRouter } from "./cashier.js";
+import { kitchenRouter } from "./kitchen.js";
 
 const app = express();
 app.use(cors({ origin: config.clientOrigin }));
@@ -39,6 +40,7 @@ app.use("/api/admin/backup", backupRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/manager", managerRouter);
 app.use("/api/cashier", cashierRouter);
+app.use("/api/kitchen", kitchenRouter);
 
 migrate().then(() => {
   startBackupScheduler();

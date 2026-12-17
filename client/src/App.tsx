@@ -31,11 +31,12 @@ import MNotifications from "./manager/pages/NotificationsPage";
 import { BookOpen, Tag } from "lucide-react";
 import PosPage from "./cashier/PosPage";
 import * as CP from "./cashier/pages";
+import * as KP from "./kitchen/pages";
 
 export default function App() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  const home = user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : user?.role === "cashier" ? "/cashier" : "/";
+  const home = user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : user?.role === "cashier" ? "/cashier" : user?.role === "kitchen" ? "/kitchen" : "/";
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to={home} replace /> : <LoginPage />} />
@@ -84,7 +85,21 @@ export default function App() {
         <Route path="settings" element={<CP.SettingsPage />} />
         <Route path="*" element={<Navigate to="/cashier" replace />} />
       </Route>
-      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : user.role === "manager" ? <Navigate to="/manager" replace /> : user.role === "cashier" ? <Navigate to="/cashier" replace /> : <HomePage />} />
+      <Route path="/kitchen" element={user?.role === "kitchen" ? <ManagerLayout kitchen /> : <Navigate to={user ? "/" : "/login"} replace />}>
+        <Route index element={<KP.KitchenDashboard />} />
+        <Route path="orders" element={<KP.KitchenOrders key="o" />} />
+        <Route path="preparing" element={<KP.KitchenOrders key="p" only="preparing" />} />
+        <Route path="ready" element={<KP.KitchenOrders key="r" only="ready" />} />
+        <Route path="dishes" element={<KP.DishesPage key="d" mode="list" />} />
+        <Route path="recipes" element={<KP.RecipesPage />} />
+        <Route path="times" element={<KP.DishesPage key="t" mode="times" />} />
+        <Route path="supply" element={<KP.SupplyPage />} />
+        <Route path="report" element={<KP.KReportPage />} />
+        <Route path="messages" element={<KP.MessagesPage />} />
+        <Route path="settings" element={<KP.KSettingsPage />} />
+        <Route path="*" element={<Navigate to="/kitchen" replace />} />
+      </Route>
+      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : user.role === "manager" ? <Navigate to="/manager" replace /> : user.role === "cashier" ? <Navigate to="/cashier" replace /> : user.role === "kitchen" ? <Navigate to="/kitchen" replace /> : <HomePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

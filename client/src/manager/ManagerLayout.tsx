@@ -3,7 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   BarChart3, Bell, BookOpen, Boxes, CalendarClock, ClipboardList, FileBarChart, Headphones, ListChecks,
-  ReceiptText, Tag, UserRound, Users, Wallet, Armchair, ShoppingCart, History, CreditCard, Receipt, Undo2, Percent, Calculator, Timer, Settings, ChevronDown,
+  ReceiptText, Tag, UserRound, Users, Wallet, Armchair, ShoppingCart, History, CreditCard, Receipt, Undo2, Percent, Calculator, Timer, Settings, ChevronDown, ChefHat, CookingPot, CheckCircle2, UtensilsCrossed, NotebookText, Clock3, PackageSearch, FileBarChart2, MessageSquare,
 } from "lucide-react";
 import { Ctx as AdminCtx, type AdminState } from "../admin/AdminContext";
 import { LogoMark, Wordmark } from "../components/Logo";
@@ -43,6 +43,20 @@ export const CASHIER_MENU = [
   { key: "settings", path: "/cashier/settings", Icon: Settings },
 ] as const;
 
+export const KITCHEN_MENU = [
+  { key: "dashboard", path: "/kitchen", Icon: ChefHat },
+  { key: "orders", path: "/kitchen/orders", Icon: ClipboardList },
+  { key: "preparing", path: "/kitchen/preparing", Icon: CookingPot },
+  { key: "ready", path: "/kitchen/ready", Icon: CheckCircle2 },
+  { key: "dishes", path: "/kitchen/dishes", Icon: UtensilsCrossed },
+  { key: "recipes", path: "/kitchen/recipes", Icon: NotebookText },
+  { key: "times", path: "/kitchen/times", Icon: Clock3 },
+  { key: "supply", path: "/kitchen/supply", Icon: PackageSearch },
+  { key: "report", path: "/kitchen/report", Icon: FileBarChart2 },
+  { key: "messages", path: "/kitchen/messages", Icon: MessageSquare },
+  { key: "settings", path: "/kitchen/settings", Icon: Settings },
+] as const;
+
 interface ManagerState { day: string; setDay: (d: string) => void; dash: ManagerDashboard | null; reload: () => Promise<void>; showToast: (m: string) => void }
 const MCtx = createContext<ManagerState | null>(null);
 export function useManager() {
@@ -51,10 +65,10 @@ export function useManager() {
   return c;
 }
 
-function Sidebar({ dash, cashier }: { dash: ManagerDashboard | null; cashier?: boolean }) {
+function Sidebar({ dash, cashier, kitchen, badge }: { dash: ManagerDashboard | null; cashier?: boolean; kitchen?: boolean; badge?: number }) {
   const { t } = useTranslation();
-  const menu = cashier ? CASHIER_MENU : MANAGER_MENU;
-  const ns = cashier ? "cashier" : "manager";
+  const menu: readonly { key: string; path: string; Icon: typeof ChefHat }[] = kitchen ? KITCHEN_MENU : cashier ? CASHIER_MENU : MANAGER_MENU;
+  const ns = kitchen ? "kitchen" : cashier ? "cashier" : "manager";
   return (
     <aside className="sticky top-0 flex h-[var(--vh)] w-[260px] shrink-0 flex-col bg-[linear-gradient(180deg,#0a4a2a_0%,#063d22_100%)] text-white">
       <div className="flex flex-col items-center px-4 pt-3 pb-3">
@@ -65,12 +79,13 @@ function Sidebar({ dash, cashier }: { dash: ManagerDashboard | null; cashier?: b
       {cashier && <div className="mx-3 mb-2 flex items-center gap-3 rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-[16px] font-semibold"><Calculator className="h-5 w-5" /><span className="flex-1">{t("cashier.panel")}</span><ChevronDown className="h-4 w-4" /></div>}
       <nav className="mt-1 flex-1 space-y-0.5 overflow-y-auto px-3">
         {menu.map(({ key, path, Icon }) => (
-          <NavLink key={key} to={path} end={path === "/manager" || path === "/cashier"}
+          <NavLink key={key} to={path} end={path === "/manager" || path === "/cashier" || path === "/kitchen"}
             className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-[6px] text-[15.5px] leading-tight transition ${isActive ? "bg-brand-500 font-semibold shadow-md" : "text-white/95 hover:bg-white/10"}`}>
             <Icon className="h-[21px] w-[21px] shrink-0" strokeWidth={1.8} />
             <span className="flex-1">{t(`${ns}.menu.${key}`)}</span>
-            {key === "orders" && !!dash?.badges.orders && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold">{dash.badges.orders}</span>}
-            {key === "notifications" && !!dash?.badges.notifications && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold">{dash.badges.notifications}</span>}
+            {kitchen && key === "orders" && !!badge && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold">{badge}</span>}
+            {!kitchen && key === "orders" && !!dash?.badges.orders && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold">{dash.badges.orders}</span>}
+            {!kitchen && key === "notifications" && !!dash?.badges.notifications && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold">{dash.badges.notifications}</span>}
           </NavLink>
         ))}
       </nav>
@@ -87,13 +102,17 @@ function Sidebar({ dash, cashier }: { dash: ManagerDashboard | null; cashier?: b
 }
 
 /** Menejer paneli: admin komponentlaridan foydalanadi, lekin faqat o'z filiali bilan ishlaydi */
-export default function ManagerLayout({ cashier }: { cashier?: boolean } = {}) {
+export default function ManagerLayout({ cashier, kitchen }: { cashier?: boolean; kitchen?: boolean } = {}) {
   const [cb, setCb] = useState<{ id: number; name: string } | null>(null);
-  useEffect(() => { if (cashier) request<{ branch: { id: number; name: string } }>("/cashier/dashboard").then((r) => setCb(r.branch)).catch(() => {}); }, [cashier]);
+  const [badge, setBadge] = useState(0);
+  useEffect(() => {
+    if (cashier) request<{ branch: { id: number; name: string } }>("/cashier/dashboard").then((r) => setCb(r.branch)).catch(() => {});
+    if (kitchen) request<{ branch: { id: number; name: string }; cards: { total: number; ready: number } }>("/kitchen/dashboard").then((r) => { setCb(r.branch); setBadge(r.cards.total - r.cards.ready); }).catch(() => {});
+  }, [cashier, kitchen]);
   const [day, setDay] = useState(() => dayStr(new Date()));
   const [dash, setDash] = useState<ManagerDashboard | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const reload = useCallback(async () => { if (!cashier) setDash(await managerApi.dashboard(day)); }, [day, cashier]);
+  const reload = useCallback(async () => { if (!cashier && !kitchen) setDash(await managerApi.dashboard(day)); }, [day, cashier, kitchen]);
   useEffect(() => { reload().catch(() => setDash(null)); }, [reload]);
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -103,14 +122,14 @@ export default function ManagerLayout({ cashier }: { cashier?: boolean } = {}) {
   // Admin komponentlari (Topbar, CatalogPage) uchun mos kontekst
   const adminValue = useMemo<AdminState>(() => ({
     branch: String(dash?.branch.id ?? cb?.id ?? ""), setBranch: () => {}, locked: true, reload, toast, showToast,
-    data: cashier && cb ? ({ branches: [{ id: cb.id, name: cb.name, city: "" }], unreadNotifications: 1, support: { phone: "+998 71 200 00 00" }, version: "1.0.0" } as unknown as Dashboard) : dash ? ({ branches: [{ id: dash.branch.id, name: dash.branch.name, city: "" }], unreadNotifications: dash.badges.notifications, support: { phone: "+998 71 200 00 00" }, version: "1.0.0" } as unknown as Dashboard) : null,
+    data: (cashier || kitchen) && cb ? ({ branches: [{ id: cb.id, name: cb.name, city: "" }], unreadNotifications: 1, support: { phone: "+998 71 200 00 00" }, version: "1.0.0" } as unknown as Dashboard) : dash ? ({ branches: [{ id: dash.branch.id, name: dash.branch.name, city: "" }], unreadNotifications: dash.badges.notifications, support: { phone: "+998 71 200 00 00" }, version: "1.0.0" } as unknown as Dashboard) : null,
   }), [dash, reload, toast, showToast, cashier, cb]);
 
   return (
     <MCtx.Provider value={{ day, setDay, dash, reload, showToast }}>
       <AdminCtx.Provider value={adminValue}>
         <div className="flex min-h-[var(--vh)] bg-[#f3f6f4]">
-          <Sidebar dash={dash} cashier={cashier} />
+          <Sidebar dash={dash} cashier={cashier} kitchen={kitchen} badge={badge} />
           <main className="min-w-0 flex-1 px-5 pt-3 pb-4"><Outlet /></main>
         </div>
         {toast && <div role="status" className="fixed right-6 bottom-6 z-[100] rounded-xl bg-slate-900 px-5 py-3 text-white shadow-xl">{toast}</div>}
