@@ -66,10 +66,10 @@ const DISHES: D[] = [
   ["SOM-001", "Somsa", "(go‘shtli)", 4, 7000, "/uploads/dishes/somsa.jpg", 30, 320, [[9, .06], [2, .03], [5, .02]]],
   ["CHO-001", "Choy", "(yashil)", 5, 5000, "/uploads/dishes/choy.jpg", 3, 5, [[15, .01]]],
   ["KOM-001", "Kompot", "(mavsumi)", 5, 12000, "/uploads/dishes/kompot.jpg", 5, 140, [[17, .15], [16, .03]], { available: false, seasonal: true }],
-  ["QOZ-001", "Qozon kabob", null, 1, 55000, null, 40, 900, [[2, .3], [18, .2], [6, .04], [5, .05]]],
+  ["QOZ-001", "Qozon kabob", null, 1, 55000, "/uploads/dishes/qozon-kabob.jpg", 40, 900, [[2, .3], [18, .2], [6, .04], [5, .05]]],
   ["NOR-001", "Norin", null, 0, 38000, null, 30, 680, [[9, .12], [2, .15], [5, .05]]],
   ["CHU-001", "Chuchvara", null, 3, 27000, null, 25, 520, [[9, .1], [1, .1], [5, .04], [19, .03]]],
-  ["SHO-001", "Sho‘rva", null, 6, 30000, null, 15, 450, [[2, .15], [18, .1], [4, .05], [5, .04]]],
+  ["SHO-001", "Sho‘rva", null, 6, 30000, "/uploads/dishes/shorva.jpg", 15, 450, [[2, .15], [18, .1], [4, .05], [5, .04]]],
   ["MAS-001", "Mastava", null, 6, 26000, null, 15, 420, [[0, .06], [1, .08], [18, .08], [10, .04]]],
   ["ACH-001", "Achchiq-chuchuk", null, 2, 15000, null, 5, 90, [[10, .15], [5, .05], [8, .002]]],
   ["TOV-001", "Tovuq kabob", null, 1, 42000, null, 25, 540, [[3, .3], [5, .05], [6, .02]]],
@@ -84,6 +84,8 @@ const DISHES: D[] = [
   ["FRI-001", "Kartoshka fri", null, 10, 15000, null, 7, 360, [[18, .2], [6, .05]]],
   ["SOU-001", "Pomidor sousi", null, 11, 3000, null, 2, 30, [[10, .05]]],
   ["LIM-001", "Limonad", null, 5, 15000, null, 3, 120, [[17, .1], [16, .04]]],
+  ["OLI-001", "Olivye", null, 2, 24000, "/uploads/dishes/olivye.jpg", 10, 420, [[18, .1], [14, 1], [11, .04]]],
+  ["PIZ-001", "Pizza", "(Margarita)", 10, 28000, "/uploads/dishes/pizza.jpg", 15, 780, [[9, .15], [13, .08], [10, .06]]],
 ];
 
 async function seedCatalog() {

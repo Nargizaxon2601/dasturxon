@@ -21,7 +21,7 @@ const netOf = (sales: number, cost: number) => Math.round(sales - cost - sales *
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Filial: own_branch_only bo'lsa faqat o'z filiali, aks holda ?branch= yoki o'z filiali */
-async function branchOf(req: Request, res: Response) {
+export async function branchOf(req: Request, res: Response) {
   const u = res.locals.user;
   if (res.locals.role?.own_branch_only || !req.query.branch) return num(u.branch_id) || num((await db("branches").where("is_main", true).first())?.id) || 1;
   return num(req.query.branch);
@@ -171,41 +171,48 @@ managerRouter.patch("/orders/:id/status", can("orders", "edit"), async (req, res
   res.json({ ok: true });
 });
 
-const orderSchema = z.object({
+export const orderSchema = z.object({
   type: z.enum(["dine_in", "takeaway", "delivery"]), table: z.number().int().nullable(), guests: z.number().int().min(1).max(50), note: z.string().max(200).optional(),
   items: z.array(z.object({ dishId: z.number().int(), qty: z.number().int().min(1).max(99) })).min(1),
 });
-managerRouter.post("/orders", can("orders", "create"), async (req, res) => {
-  const bid = await branchOf(req, res);
-  const p = orderSchema.safeParse(req.body);
-  if (!p.success) return res.status(400).json({ error: "VALIDATION" });
-  const dishes = await db("dishes").whereIn("id", p.data.items.map((i) => i.dishId));
+export type NewOrder = z.infer<typeof orderSchema>;
+/** Buyurtma yaratish (menejer va kassir uchun umumiy): tarkib, tannarx, retsept bo'yicha ombordan chiqim, stolni band qilish.
+ * extra(total) — qo'shimcha ustunlar (chegirma, to'lov) jami summa asosida hisoblanadi. */
+export async function createOrder(bid: number, userId: number, data: NewOrder, extra?: (total: number) => Record<string, unknown>) {
+  const dishes = await db("dishes").whereIn("id", data.items.map((i) => i.dishId));
   const recipes = await db("recipes").join("products", "products.id", "recipes.product_id").whereIn("dish_id", dishes.map((d: any) => d.id)).select("recipes.*", "products.cost");
   const now = new Date();
-  const id = await db.transaction(async (trx) => {
+  return db.transaction(async (trx) => {
     let total = 0, cost = 0;
-    const rows = p.data.items.map((it) => {
+    const rows = data.items.map((it) => {
       const d: any = dishes.find((x: any) => x.id === it.dishId);
       if (!d) throw new Error("DISH");
       const c = Math.round(recipes.filter((r: any) => r.dish_id === d.id).reduce((a: number, r: any) => a + num(r.qty) * num(r.cost), 0));
       total += it.qty * num(d.price); cost += it.qty * c;
       return { dish_id: d.id, name: d.name, category_id: d.category_id, qty: it.qty, price: num(d.price), cost: c };
     });
-    const [row] = await trx("orders").insert({ branch_id: bid, type: p.data.type, status: "new", total, cost, staff_id: res.locals.user.id, day: dayStr(now), created_at: dateTimeStr(now), guests: p.data.guests, table_no: p.data.table, note: p.data.note ?? null }).returning("id");
+    const ex = extra?.(total) ?? {};
+    const [row] = await trx("orders").insert({ branch_id: bid, type: data.type, status: "new", total: num(ex.total ?? total), cost, staff_id: userId, day: dayStr(now), created_at: dateTimeStr(now), guests: data.guests, table_no: data.table, note: data.note ?? null, ...ex }).returning("id");
     const oid = idOf(row);
     await trx("order_items").insert(rows.map((r) => ({ ...r, order_id: oid })));
-    // Retsept bo'yicha ombordan avtomatik chiqim
-    for (const it of p.data.items) for (const r of recipes.filter((x: any) => x.dish_id === it.dishId) as any[]) {
+    for (const it of data.items) for (const r of recipes.filter((x: any) => x.dish_id === it.dishId) as any[]) {
       const q = num(r.qty) * it.qty;
       await trx("stock").where({ branch_id: bid, product_id: r.product_id }).decrement("qty", q);
-      await trx("stock_moves").insert({ branch_id: bid, product_id: r.product_id, type: "sale", qty: q, cost: Math.round(q * num(r.cost)), note: `#${oid}`, user_id: res.locals.user.id, created_at: dateTimeStr(now) });
+      await trx("stock_moves").insert({ branch_id: bid, product_id: r.product_id, type: "sale", qty: q, cost: Math.round(q * num(r.cost)), note: `#${oid}`, user_id: userId, created_at: dateTimeStr(now) });
     }
-    if (p.data.type === "dine_in" && p.data.table) await trx("restaurant_tables").where({ branch_id: bid, number: p.data.table }).update({ status: "busy", since: dateTimeStr(now), reserved_for: null });
-    return oid;
-  }).catch(() => null);
-  if (!id) return res.status(400).json({ error: "VALIDATION" });
-  await audit(req, res.locals.user.id, "order_created", { id: String(id) });
-  res.json({ ok: true, id });
+    if (data.type === "dine_in" && data.table) await trx("restaurant_tables").where({ branch_id: bid, number: data.table }).update({ status: "busy", since: dateTimeStr(now), reserved_for: null });
+    return { id: oid as number, total };
+  });
+}
+
+managerRouter.post("/orders", can("orders", "create"), async (req, res) => {
+  const bid = await branchOf(req, res);
+  const p = orderSchema.safeParse(req.body);
+  if (!p.success) return res.status(400).json({ error: "VALIDATION" });
+  const r = await createOrder(bid, res.locals.user.id, p.data).catch(() => null);
+  if (!r) return res.status(400).json({ error: "VALIDATION" });
+  await audit(req, res.locals.user.id, "order_created", { id: String(r.id) });
+  res.json({ ok: true, id: r.id });
 });
 
 // ---------------- Zallar, stollar, bron ----------------
