@@ -1,0 +1,20 @@
+/** Kuryer paneli matnlari */
+export default {
+  panel: "Kuryer paneli", subtitle: "Buyurtmalarni manzilga yetkazish va statusini yangilash.",
+  menu: { dashboard: "Kuryer paneli", mine: "Mening yetkazib berishlarim", fresh: "Yangi topshiriqlar", history: "Yetkazib berish tarixi", earnings: "Daromad va hisob", reviews: "Reyting va mijozlar", messages: "Xabarlar", settings: "Profil va sozlamalar" },
+  cards: { total: "Bugungi yetkazib berish", delivered: "Yetkazilgan", active: "Jarayonda", cancelled: "Bekor qilingan", income: "Bugungi daromad", rating: "Mening reytingim" },
+  pcs: "ta", none: "Hozircha yo‘q", tabMine: "Mening yetkazib berishlarim ({{n}})", tabFresh: "Yangi topshiriqlar ({{n}})",
+  st: { new: "Yangi", accepted: "Jarayonda", on_way: "Yo‘lda", delivered: "Yetkazildi", cancelled: "Bekor qilindi" },
+  sum: "Summa:", pay: { card: "Kartada to‘langan", cash: "Naqd to‘lov" }, km: "{{n}} km",
+  go: "Manzilga borish", done: "Yetkazilgan deb belgilash", accept: "Qabul qilish", cancel: "Bekor qilish", accepted: "Topshiriq qabul qilindi", saved: "Holat yangilandi", taken: "Bu topshiriqni boshqa kuryer oldi",
+  route: "Yetkazib berish marshruti", toAddr: "Manzilgacha:", eta: "Taxminiy vaqt: {{n}} daqiqa",
+  result: "Bugungi natijalar", r: { count: "Yetkazib berishlar soni", delivered: "Muvaffaqiyatli yetkazilgan", km: "Bosib o‘tilgan masofa", avg: "O‘rtacha yetkazish vaqti", income: "Bugungi daromadim" }, min: "{{n}} daqiqa",
+  quick: "Tezkor amallar", q: { online: "Ishga tayyorman (Onlayn)", pause: "Vaqtincha to‘xtatish (Pauza)", today: "Bugungi yetkazib berishlar", money: "Mening daromadim", help: "Yordam" },
+  onlineOn: "Siz onlayn holatdasiz", pauseOn: "Pauza: yangi topshiriqlar kelmaydi", helpMsg: "Yordam: +998 71 200 00 00 (dispetcher)",
+  col: { no: "№", date: "Sana, vaqt", customer: "Mijoz", address: "Manzil", distance: "Masofa", total: "Summa", fee: "Daromad", status: "Holat", count: "Yetkazishlar", day: "Kun", rating: "Baho" },
+  his: { sub: "Barcha yetkazib berishlaringiz" }, ear: { sub: "Kunlik daromad va hisob-kitob", total: "14 kunlik daromad", count: "Yetkazishlar", km: "Masofa", fee: "Bitta yetkazish narxi", chart: "Kunlik daromad" },
+  rev: { sub: "Mijozlar baholari va izohlari", dist: "Baholar taqsimoti", comments: "Mijozlar izohlari" },
+  msg: { sub: "Dispetcher, oshxona va menejer bilan yozishma", placeholder: "Xabar yozing...", send: "Yuborish" },
+  set: { sub: "Profil va ilova sozlamalari (ushbu qurilmada)", transport: "Transport turi", bike: "Velosiped", moto: "Skuter / mototsikl", car: "Avtomobil", nav: "Navigatsiya ilovasi", sound: "Yangi topshiriqda ovozli signal", saved: "Saqlandi" },
+  mineSub: "Qabul qilingan va yo‘ldagi buyurtmalar", freshSub: "Filialdagi tayyor, kuryer kutayotgan buyurtmalar",
+};

@@ -34,11 +34,12 @@ import * as CP from "./cashier/pages";
 import * as KP from "./kitchen/pages";
 import * as SP from "./store/pages";
 import * as WP from "./waiter/pages";
+import * as CR from "./courier/pages";
 
 export default function App() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  const home = user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : user?.role === "cashier" ? "/cashier" : user?.role === "kitchen" ? "/kitchen" : user?.role === "storekeeper" ? "/store" : user?.role === "waiter" ? "/waiter" : "/";
+  const home = user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : user?.role === "cashier" ? "/cashier" : user?.role === "kitchen" ? "/kitchen" : user?.role === "storekeeper" ? "/store" : user?.role === "waiter" ? "/waiter" : user?.role === "courier" ? "/courier" : "/";
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to={home} replace /> : <LoginPage />} />
@@ -128,7 +129,18 @@ export default function App() {
         <Route path="settings" element={<WP.WaiterSettingsPage />} />
         <Route path="*" element={<Navigate to="/waiter" replace />} />
       </Route>
-      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : user.role === "manager" ? <Navigate to="/manager" replace /> : user.role === "cashier" ? <Navigate to="/cashier" replace /> : user.role === "kitchen" ? <Navigate to="/kitchen" replace /> : user.role === "storekeeper" ? <Navigate to="/store" replace /> : user.role === "waiter" ? <Navigate to="/waiter" replace /> : <HomePage />} />
+      <Route path="/courier" element={user?.role === "courier" ? <ManagerLayout courier /> : <Navigate to={user ? "/" : "/login"} replace />}>
+        <Route index element={<CR.CourierDashboard />} />
+        <Route path="mine" element={<CR.ListPage key="m" />} />
+        <Route path="fresh" element={<CR.ListPage key="f" fresh />} />
+        <Route path="history" element={<CR.HistoryPage />} />
+        <Route path="earnings" element={<CR.EarningsPage />} />
+        <Route path="reviews" element={<CR.ReviewsPage />} />
+        <Route path="messages" element={<CR.MessagesPage />} />
+        <Route path="settings" element={<CR.CourierSettingsPage />} />
+        <Route path="*" element={<Navigate to="/courier" replace />} />
+      </Route>
+      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : user.role === "manager" ? <Navigate to="/manager" replace /> : user.role === "cashier" ? <Navigate to="/cashier" replace /> : user.role === "kitchen" ? <Navigate to="/kitchen" replace /> : user.role === "storekeeper" ? <Navigate to="/store" replace /> : user.role === "waiter" ? <Navigate to="/waiter" replace /> : user.role === "courier" ? <Navigate to="/courier" replace /> : <HomePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

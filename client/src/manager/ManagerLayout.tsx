@@ -3,7 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   BarChart3, Bell, BookOpen, Boxes, CalendarClock, ClipboardList, FileBarChart, Headphones, ListChecks,
-  ReceiptText, Tag, UserRound, Users, Wallet, Armchair, ShoppingCart, History, CreditCard, Receipt, Undo2, Percent, Calculator, Timer, Settings, ChevronDown, ChefHat, CookingPot, CheckCircle2, UtensilsCrossed, NotebookText, Clock3, PackageSearch, FileBarChart2, MessageSquare, Warehouse, PlusCircle, MinusCircle, ClipboardCheck, Truck, ArrowDownUp, Utensils, ReceiptText as Rt, BellRing,
+  ReceiptText, Tag, UserRound, Users, Wallet, Armchair, ShoppingCart, History, CreditCard, Receipt, Undo2, Percent, Calculator, Timer, Settings, ChevronDown, ChefHat, CookingPot, CheckCircle2, UtensilsCrossed, NotebookText, Clock3, PackageSearch, FileBarChart2, MessageSquare, Warehouse, PlusCircle, MinusCircle, ClipboardCheck, Truck, ArrowDownUp, Utensils, ReceiptText as Rt, BellRing, Bike, PlusCircle as PlusC, Star, Wallet as WalletI, CircleUser,
 } from "lucide-react";
 import { Ctx as AdminCtx, type AdminState } from "../admin/AdminContext";
 import { LogoMark, Wordmark } from "../components/Logo";
@@ -84,6 +84,17 @@ export const WAITER_MENU = [
   { key: "settings", path: "/waiter/settings", Icon: Settings },
 ] as const;
 
+export const COURIER_MENU = [
+  { key: "dashboard", path: "/courier", Icon: Bike },
+  { key: "mine", path: "/courier/mine", Icon: ClipboardList },
+  { key: "fresh", path: "/courier/fresh", Icon: PlusC },
+  { key: "history", path: "/courier/history", Icon: History },
+  { key: "earnings", path: "/courier/earnings", Icon: WalletI },
+  { key: "reviews", path: "/courier/reviews", Icon: Star },
+  { key: "messages", path: "/courier/messages", Icon: MessageSquare },
+  { key: "settings", path: "/courier/settings", Icon: CircleUser },
+] as const;
+
 interface ManagerState { day: string; setDay: (d: string) => void; dash: ManagerDashboard | null; reload: () => Promise<void>; showToast: (m: string) => void }
 const MCtx = createContext<ManagerState | null>(null);
 export function useManager() {
@@ -92,10 +103,10 @@ export function useManager() {
   return c;
 }
 
-function Sidebar({ dash, cashier, kitchen, store, waiter, badge, badge2 }: { dash: ManagerDashboard | null; cashier?: boolean; kitchen?: boolean; store?: boolean; waiter?: boolean; badge?: number; badge2?: number }) {
+function Sidebar({ dash, cashier, kitchen, store, waiter, courier, badge, badge2 }: { dash: ManagerDashboard | null; cashier?: boolean; kitchen?: boolean; store?: boolean; waiter?: boolean; courier?: boolean; badge?: number; badge2?: number }) {
   const { t } = useTranslation();
-  const menu: readonly { key: string; path: string; Icon: typeof ChefHat }[] = waiter ? WAITER_MENU : store ? STORE_MENU : kitchen ? KITCHEN_MENU : cashier ? CASHIER_MENU : MANAGER_MENU;
-  const ns = waiter ? "waiter" : store ? "store" : kitchen ? "kitchen" : cashier ? "cashier" : "manager";
+  const menu: readonly { key: string; path: string; Icon: typeof ChefHat }[] = courier ? COURIER_MENU : waiter ? WAITER_MENU : store ? STORE_MENU : kitchen ? KITCHEN_MENU : cashier ? CASHIER_MENU : MANAGER_MENU;
+  const ns = courier ? "courier" : waiter ? "waiter" : store ? "store" : kitchen ? "kitchen" : cashier ? "cashier" : "manager";
   return (
     <aside className="sticky top-0 flex h-[var(--vh)] w-[260px] shrink-0 flex-col bg-[linear-gradient(180deg,#0a4a2a_0%,#063d22_100%)] text-white">
       <div className="flex flex-col items-center px-4 pt-3 pb-3">
@@ -106,11 +117,13 @@ function Sidebar({ dash, cashier, kitchen, store, waiter, badge, badge2 }: { das
       {cashier && <div className="mx-3 mb-2 flex items-center gap-3 rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-[16px] font-semibold"><Calculator className="h-5 w-5" /><span className="flex-1">{t("cashier.panel")}</span><ChevronDown className="h-4 w-4" /></div>}
       <nav className="mt-1 flex-1 space-y-0.5 overflow-y-auto px-3">
         {menu.map(({ key, path, Icon }) => (
-          <NavLink key={key} to={path} end={path === "/manager" || path === "/cashier" || path === "/kitchen" || path === "/store" || path === "/waiter"}
+          <NavLink key={key} to={path} end={path === "/manager" || path === "/cashier" || path === "/kitchen" || path === "/store" || path === "/waiter" || path === "/courier"}
             className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-[6px] text-[15.5px] leading-tight transition ${isActive ? "bg-brand-500 font-semibold shadow-md" : "text-white/95 hover:bg-white/10"}`}>
             <Icon className="h-[21px] w-[21px] shrink-0" strokeWidth={1.8} />
             <span className="flex-1">{t(`${ns}.menu.${key}`)}</span>
             {store && key === "alerts" && !!badge && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold">{badge}</span>}
+            {courier && key === "mine" && !!badge && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold">{badge}</span>}
+            {courier && key === "fresh" && !!badge2 && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold">{badge2}</span>}
             {waiter && key === "calls" && !!badge2 && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold">{badge2}</span>}
             {(kitchen || waiter) && key === "orders" && !!badge && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold">{badge}</span>}
             {!kitchen && !store && !waiter && key === "orders" && !!dash?.badges.orders && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold">{dash.badges.orders}</span>}
@@ -131,7 +144,7 @@ function Sidebar({ dash, cashier, kitchen, store, waiter, badge, badge2 }: { das
 }
 
 /** Menejer paneli: admin komponentlaridan foydalanadi, lekin faqat o'z filiali bilan ishlaydi */
-export default function ManagerLayout({ cashier, kitchen, store, waiter }: { cashier?: boolean; kitchen?: boolean; store?: boolean; waiter?: boolean } = {}) {
+export default function ManagerLayout({ cashier, kitchen, store, waiter, courier }: { cashier?: boolean; kitchen?: boolean; store?: boolean; waiter?: boolean; courier?: boolean } = {}) {
   const [cb, setCb] = useState<{ id: number; name: string } | null>(null);
   const [badge, setBadge] = useState(0);
   const [badge2, setBadge2] = useState(0);
@@ -140,11 +153,12 @@ export default function ManagerLayout({ cashier, kitchen, store, waiter }: { cas
     if (kitchen) request<{ branch: { id: number; name: string }; cards: { total: number; ready: number } }>("/kitchen/dashboard").then((r) => { setCb(r.branch); setBadge(r.cards.total - r.cards.ready); }).catch(() => {});
     if (store) request<{ branch: { id: number; name: string }; alerts: unknown[] }>("/store/dashboard").then((r) => { setCb(r.branch); setBadge(r.alerts.length); }).catch(() => {});
     if (waiter) request<{ branch: { id: number; name: string }; cards: { active: number; calls: number } }>("/waiter/dashboard").then((r) => { setCb(r.branch); setBadge(r.cards.active); setBadge2(r.cards.calls); }).catch(() => {});
-  }, [cashier, kitchen, store, waiter]);
+    if (courier) request<{ branch: { id: number; name: string }; mine: unknown[]; fresh: unknown[] }>("/courier/dashboard").then((r) => { setCb(r.branch); setBadge(r.mine.length); setBadge2(r.fresh.length); }).catch(() => {});
+  }, [cashier, kitchen, store, waiter, courier]);
   const [day, setDay] = useState(() => dayStr(new Date()));
   const [dash, setDash] = useState<ManagerDashboard | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const reload = useCallback(async () => { if (!cashier && !kitchen && !store && !waiter) setDash(await managerApi.dashboard(day)); }, [day, cashier, kitchen, store, waiter]);
+  const reload = useCallback(async () => { if (!cashier && !kitchen && !store && !waiter && !courier) setDash(await managerApi.dashboard(day)); }, [day, cashier, kitchen, store, waiter, courier]);
   useEffect(() => { reload().catch(() => setDash(null)); }, [reload]);
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -154,14 +168,14 @@ export default function ManagerLayout({ cashier, kitchen, store, waiter }: { cas
   // Admin komponentlari (Topbar, CatalogPage) uchun mos kontekst
   const adminValue = useMemo<AdminState>(() => ({
     branch: String(dash?.branch.id ?? cb?.id ?? ""), setBranch: () => {}, locked: true, reload, toast, showToast,
-    data: (cashier || kitchen || store || waiter) && cb ? ({ branches: [{ id: cb.id, name: cb.name, city: "" }], unreadNotifications: 1, support: { phone: "+998 71 200 00 00" }, version: "1.0.0" } as unknown as Dashboard) : dash ? ({ branches: [{ id: dash.branch.id, name: dash.branch.name, city: "" }], unreadNotifications: dash.badges.notifications, support: { phone: "+998 71 200 00 00" }, version: "1.0.0" } as unknown as Dashboard) : null,
+    data: (cashier || kitchen || store || waiter || courier) && cb ? ({ branches: [{ id: cb.id, name: cb.name, city: "" }], unreadNotifications: 1, support: { phone: "+998 71 200 00 00" }, version: "1.0.0" } as unknown as Dashboard) : dash ? ({ branches: [{ id: dash.branch.id, name: dash.branch.name, city: "" }], unreadNotifications: dash.badges.notifications, support: { phone: "+998 71 200 00 00" }, version: "1.0.0" } as unknown as Dashboard) : null,
   }), [dash, reload, toast, showToast, cashier, cb]);
 
   return (
     <MCtx.Provider value={{ day, setDay, dash, reload, showToast }}>
       <AdminCtx.Provider value={adminValue}>
         <div className="flex min-h-[var(--vh)] bg-[#f3f6f4]">
-          <Sidebar dash={dash} cashier={cashier} kitchen={kitchen} store={store} waiter={waiter} badge={badge} badge2={badge2} />
+          <Sidebar dash={dash} cashier={cashier} kitchen={kitchen} store={store} waiter={waiter} courier={courier} badge={badge} badge2={badge2} />
           <main className="min-w-0 flex-1 px-5 pt-3 pb-4"><Outlet /></main>
         </div>
         {toast && <div role="status" className="fixed right-6 bottom-6 z-[100] rounded-xl bg-slate-900 px-5 py-3 text-white shadow-xl">{toast}</div>}
