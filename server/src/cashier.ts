@@ -91,7 +91,7 @@ async function bonusBalance(customerId: number) {
 async function openShift(bid: number, userId: number) {
   return db("cash_shifts").where({ branch_id: bid, user_id: userId }).whereNull("closed_at").orderBy("id", "desc").first();
 }
-async function receipt(bid: number, id: number) {
+export async function receipt(bid: number, id: number) {
   const o = await orders(bid).leftJoin("users as s", "s.id", "orders.staff_id").leftJoin("users as c", "c.id", "orders.customer_id")
     .where("orders.id", id).select("orders.*", "s.full_name as cashier", "c.full_name as customer", "c.phone as customer_phone").first();
   if (!o) return null;

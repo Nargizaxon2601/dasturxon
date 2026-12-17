@@ -33,11 +33,12 @@ import PosPage from "./cashier/PosPage";
 import * as CP from "./cashier/pages";
 import * as KP from "./kitchen/pages";
 import * as SP from "./store/pages";
+import * as WP from "./waiter/pages";
 
 export default function App() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  const home = user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : user?.role === "cashier" ? "/cashier" : user?.role === "kitchen" ? "/kitchen" : user?.role === "storekeeper" ? "/store" : "/";
+  const home = user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : user?.role === "cashier" ? "/cashier" : user?.role === "kitchen" ? "/kitchen" : user?.role === "storekeeper" ? "/store" : user?.role === "waiter" ? "/waiter" : "/";
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to={home} replace /> : <LoginPage />} />
@@ -114,7 +115,20 @@ export default function App() {
         <Route path="settings" element={<SP.StoreSettingsPage />} />
         <Route path="*" element={<Navigate to="/store" replace />} />
       </Route>
-      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : user.role === "manager" ? <Navigate to="/manager" replace /> : user.role === "cashier" ? <Navigate to="/cashier" replace /> : user.role === "kitchen" ? <Navigate to="/kitchen" replace /> : user.role === "storekeeper" ? <Navigate to="/store" replace /> : <HomePage />} />
+      <Route path="/waiter" element={user?.role === "waiter" ? <ManagerLayout waiter /> : <Navigate to={user ? "/" : "/login"} replace />}>
+        <Route index element={<WP.WaiterDashboard />} />
+        <Route path="tables" element={<WP.TablesPage />} />
+        <Route path="orders" element={<WP.OrdersPage />} />
+        <Route path="mytable" element={<WP.MyTablePage />} />
+        <Route path="menu" element={<WP.MenuPage />} />
+        <Route path="history" element={<WP.HistoryPage />} />
+        <Route path="bill" element={<WP.BillPage />} />
+        <Route path="calls" element={<WP.CallsPage />} />
+        <Route path="messages" element={<WP.MessagesPage />} />
+        <Route path="settings" element={<WP.WaiterSettingsPage />} />
+        <Route path="*" element={<Navigate to="/waiter" replace />} />
+      </Route>
+      <Route path="/" element={!user ? <Navigate to="/login" replace /> : user.role === "admin" ? <Navigate to="/admin" replace /> : user.role === "manager" ? <Navigate to="/manager" replace /> : user.role === "cashier" ? <Navigate to="/cashier" replace /> : user.role === "kitchen" ? <Navigate to="/kitchen" replace /> : user.role === "storekeeper" ? <Navigate to="/store" replace /> : user.role === "waiter" ? <Navigate to="/waiter" replace /> : <HomePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

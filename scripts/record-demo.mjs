@@ -49,5 +49,12 @@ const SH = { Authorization: `Bearer ${st.token}` };
 const su = ["/store/dashboard", "/store/suppliers", "/store/orders", "/store/report", "/store/inventories"];
 for (const t of ["all", "in", "out", "writeoff"]) for (const p of [1, 2, 3]) su.push(`/store/moves?type=${t}&page=${p}`);
 for (const u of su) { const r = await fetch(API + u, { headers: SH }); if (r.ok) out[u] = await r.json(); else console.log("xato", u, r.status); }
+// Ofitsiant paneli
+const wt = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login: "ofitsiant", password: "demo123" }) })).json();
+const WH = { Authorization: `Bearer ${wt.token}` };
+const wu = ["/waiter/dashboard", "/waiter/menu", "/waiter/messages", "/waiter/history?page=1", "/waiter/history?page=2", "/waiter/history?page=3"];
+for (let n = 1; n <= 15; n++) wu.push(`/waiter/tables/${n}`);
+for (const u of wu) { const r = await fetch(API + u, { headers: WH }); if (r.ok) out[u] = await r.json(); else console.log("xato", u, r.status); }
+for (const o of out["/waiter/dashboard"].active) out[`/waiter/orders/${o.id}/receipt`] = await (await fetch(`${API}/waiter/orders/${o.id}/receipt`, { headers: WH })).json();
 fs.writeFileSync("client/public/demo-data.json", JSON.stringify(out));
 console.log("yozildi:", Object.keys(out).length, "ta javob");
